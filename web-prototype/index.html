@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Little Tusk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="calf-name" id="calfName">Pebble</div>
+        <div class="calf-age" id="calfAge">Newborn calf</div>
+      </div>
+      <nav class="top-actions">
+        <button class="icon-btn" id="btnJourney" title="Journey map" aria-label="Journey map">🗺️</button>
+        <button class="icon-btn" id="btnBook" title="Memory Book" aria-label="Memory Book">📔</button>
+        <button class="icon-btn" id="btnSettings" title="Settings" aria-label="Settings">⚙️</button>
+      </nav>
+    </header>
+
+    <!-- Trail progress -->
+    <div class="trail">
+      <div class="trail-labels">
+        <span id="trailHere">Nursery Clearing</span>
+        <span id="trailNext">Banana Grove · 25 min</span>
+      </div>
+      <div class="trail-bar"><div class="trail-fill" id="trailFill"></div><div class="trail-dot" id="trailDot">🐘</div></div>
+    </div>
+
+    <!-- Scene -->
+    <section class="scene" id="scene" data-region="kerala">
+      <svg class="sky-art" viewBox="0 0 390 240" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+        <g class="cut"><circle cx="318" cy="76" r="54" fill="#fbd29b" /></g>
+        <g class="cut"><circle cx="318" cy="76" r="39" fill="#f8b06a" /></g>
+        <g class="cut"><circle cx="318" cy="76" r="24" fill="#f58e4c" /></g>
+        <g class="cut cloud"><path d="M20 120 q4 -24 28 -20 q10 -20 36 -9 q22 -5 26 16 q16 4 11 16 h-96 q-12 -2 -5 -3z" fill="#fffaf0" /></g>
+        <g class="cut cloud c2"><path d="M150 170 q2 -16 20 -14 q8 -14 25 -7 q16 -3 18 11 q11 3 7 11 h-66 q-9 -1 -4 -1z" fill="#fffaf0" /></g>
+      </svg>
+      <div class="layer layer-far" id="layerFar"></div>
+      <div class="layer layer-mid" id="layerMid"></div>
+      <div class="layer layer-ground" id="layerGround"></div>
+      <div class="landmark" id="landmark"></div>
+
+      <div class="calf-wrap" id="calfWrap">
+        <div class="zzz" id="zzz"><span>z</span><span>z</span><span>Z</span></div>
+        <div class="bubble" id="bubble"></div>
+        <svg class="calf" id="calf" viewBox="0 0 230 180" aria-label="Baby elephant">
+          <defs>
+            <!-- Paper look: fine grain + soft drop shadow, applied to each cut-out piece -->
+            <filter id="paperCut" x="-20%" y="-20%" width="140%" height="150%">
+              <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5" result="n" />
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .28 0 0 0 -.08" result="nn" />
+              <feComposite in="nn" in2="SourceAlpha" operator="in" result="tex" />
+              <feMerge result="m"><feMergeNode in="SourceGraphic" /><feMergeNode in="tex" /></feMerge>
+              <feDropShadow in="m" dx="0" dy="3" stdDeviation="2.4" flood-color="#5a3b1c" flood-opacity=".38" />
+            </filter>
+          </defs>
+          <ellipse class="shadow" cx="108" cy="166" rx="78" ry="8" />
+          <!-- tail -->
+          <g class="tail cut"><path d="M46 92 Q30 100 32 118" /><circle cx="32" cy="122" r="5" /></g>
+          <!-- back legs (far side, darker paper) -->
+          <g class="leg leg-bl far cut"><rect x="58" y="108" width="20" height="54" rx="9" /><ellipse cx="68" cy="160" rx="8" ry="2.4" class="nail"/></g>
+          <g class="leg leg-fl far cut"><rect x="128" y="108" width="20" height="54" rx="9" /><ellipse cx="138" cy="160" rx="8" ry="2.4" class="nail"/></g>
+          <!-- body -->
+          <ellipse class="body cut" cx="100" cy="98" rx="60" ry="44" />
+          <ellipse class="belly cut" cx="104" cy="120" rx="42" ry="15" />
+          <!-- near legs -->
+          <g class="leg leg-br cut"><rect x="74" y="112" width="21" height="52" rx="9" /><ellipse cx="84.5" cy="162" rx="8" ry="2.4" class="nail"/></g>
+          <g class="leg leg-fr cut"><rect x="142" y="112" width="21" height="52" rx="9" /><ellipse cx="152.5" cy="162" rx="8" ry="2.4" class="nail"/></g>
+          <!-- head group -->
+          <g class="head">
+            <path class="tuft" d="M150 42 q3 -9 7 0 q3 -10 7 0 q3 -8 6 1" />
+            <circle class="skin cut" cx="160" cy="76" r="36" />
+            <!-- trunk -->
+            <g class="trunk cut">
+              <path class="trunk-shape" d="M178 78 Q212 96 208 126 Q207 135 214 135 Q221 135 221 142 Q220 150 210 149 Q194 148 195 130 Q197 108 172 98" />
+            </g>
+            <!-- ear: two layers of paper with a stitched edge -->
+            <g class="ear">
+              <path class="ear-outer cut" d="M146 54 C112 46 106 104 136 110 C150 112 156 94 152 76 Z" />
+              <path class="ear-inner cut" d="M144 62 C120 58 118 98 138 102 C147 103 150 90 147 78 Z" />
+              <path class="stitch" d="M141 67 C124 65 123 94 138 97 C144 98 146 89 144 80" />
+            </g>
+            <!-- face -->
+            <g class="eye-open" id="eyeOpen">
+              <ellipse cx="176" cy="68" rx="5.2" ry="6.4" class="eye" />
+              <circle cx="178" cy="65.5" r="1.8" class="eye-shine" />
+            </g>
+            <path class="eye-closed" id="eyeClosed" d="M170 69 Q176 74 182 69" />
+            <ellipse class="cheek cut" cx="178" cy="86" rx="7" ry="4.5" />
+            <path class="smile" d="M180 99 Q186 103 192 98" />
+          </g>
+          <!-- splash drops container -->
+          <g id="drops"></g>
+        </svg>
+      </div>
+
+      <div class="scene-toast" id="sceneToast"></div>
+    </section>
+
+    <!-- Controls -->
+    <section class="panel">
+      <div class="mode-label" id="modeLabel">Ready when you are</div>
+      <div class="timer" id="timer">25:00</div>
+      <div class="ring"><div class="ring-fill" id="ringFill"></div></div>
+      <div class="controls">
+        <button class="btn primary" id="btnStart">Start walking</button>
+        <button class="btn ghost hidden" id="btnQuit">Give up</button>
+        <button class="btn ghost hidden" id="btnSkipBreak">End break</button>
+      </div>
+      <div class="durations" id="durations">
+        <button data-min="15">15</button>
+        <button data-min="25" class="active">25</button>
+        <button data-min="45">45</button>
+        <button data-min="60">60</button>
+      </div>
+      <div class="stats-line" id="statsLine"></div>
+    </section>
+  </div>
+
+  <!-- Sheets -->
+  <div class="sheet-backdrop hidden" id="backdrop"></div>
+
+  <div class="sheet hidden" id="sheetBook" role="dialog" aria-label="Memory Book">
+    <div class="sheet-head"><h2>📔 Memory Book</h2><button class="icon-btn close" data-close>✕</button></div>
+    <p class="sheet-sub">Elephants never forget. Every walk you finish together is saved here.</p>
+    <div class="book-grid" id="bookGrid"></div>
+  </div>
+
+  <div class="sheet hidden" id="sheetJourney" role="dialog" aria-label="Journey">
+    <div class="sheet-head"><h2>🗺️ The Long Walk</h2><button class="icon-btn close" data-close>✕</button></div>
+    <p class="sheet-sub" id="journeySub"></p>
+    <div id="journeyList"></div>
+  </div>
+
+  <div class="sheet hidden" id="sheetSettings" role="dialog" aria-label="Settings">
+    <div class="sheet-head"><h2>⚙️ Settings</h2><button class="icon-btn close" data-close>✕</button></div>
+    <label class="field">Calf's name<input id="inpName" maxlength="16" /></label>
+    <label class="field">Break length (minutes)<input id="inpBreak" type="number" min="1" max="30" /></label>
+    <label class="check"><input type="checkbox" id="inpSound" /> Sounds</label>
+    <label class="check"><input type="checkbox" id="inpDemo" /> Demo mode (1 minute passes in 1 second)</label>
+    <button class="btn ghost danger" id="btnReset">Reset all progress</button>
+  </div>
+
+  <div class="sheet hidden center" id="sheetReward" role="dialog" aria-label="Session complete">
+    <div id="rewardBody"></div>
+    <button class="btn primary" id="btnRewardOk">Take a break 🌿</button>
+  </div>
+
+  <div class="sheet hidden center" id="sheetWelcome" role="dialog" aria-label="Welcome">
+    <div class="welcome-emoji">🐘</div>
+    <h2>A baby elephant wants to walk with you</h2>
+    <p class="sheet-sub">While you focus, your calf walks across forests, rivers and savannas. Stay focused and you reach new places. Give up and your calf takes a nap on the path.</p>
+    <label class="field">Name your calf<input id="inpWelcomeName" maxlength="16" placeholder="Pebble" /></label>
+    <button class="btn primary" id="btnWelcomeGo">Let's go</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Little Tusk Art Styles</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Baloo+2:wght@500;700;800&family=Yatra+One&family=Pixelify+Sans:wght@400;600;700&family=Sniglet:wght@400;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ece6dc; font-family: system-ui, sans-serif; color: #2d2a32; }
+  .gallery { display: flex; flex-wrap: wrap; gap: 28px; padding: 28px; justify-content: center; }
+  .shot { width: 390px; background: #ece6dc; }
+  .cap { padding: 0 4px 12px; }
+  .cap b { display: block; font-size: 19px; }
+  .cap span { font-size: 14px; color: #6b6470; }
+
+  .phone { width: 390px; height: 844px; display: flex; flex-direction: column; gap: 12px; padding: 18px 16px 20px; overflow: hidden; position: relative; border-radius: 36px; }
+  .hdr { display: flex; justify-content: space-between; align-items: center; }
+  .nm { font-size: 28px; line-height: 1.05; }
+  .sub { font-size: 14px; opacity: .72; }
+  .icons { display: flex; gap: 8px; }
+  .icons span { width: 42px; height: 42px; display: grid; place-items: center; font-size: 19px; }
+  .trail { padding: 10px 14px 12px; }
+  .trail .row { display: flex; justify-content: space-between; font-size: 14px; }
+  .bar { height: 10px; margin-top: 8px; position: relative; }
+  .bar i { display: block; height: 100%; width: 38%; }
+  .scene { flex: 1; overflow: hidden; position: relative; }
+  .scene svg, .scene canvas { width: 100%; height: 100%; display: block; }
+  .panel { text-align: center; padding: 14px 14px 18px; }
+  .lbl { font-size: 15px; opacity: .7; }
+  .tm { font-size: 62px; line-height: 1.1; }
+  .btn { display: inline-block; margin-top: 8px; padding: 13px 34px; font-size: 19px; }
+  .el .deco { display: none; }
+
+  /* ---------- 1. Storybook watercolor ---------- */
+  .s1 { background: #fbf4e6; color: #4a4036; font-family: "Caveat", cursive; }
+  .s1 .nm { font-size: 38px; font-weight: 700; }
+  .s1 .sub, .s1 .trail .row { font-size: 20px; }
+  .s1 .icons span { border: 2px solid #4a4036; border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; background: #fffaf0; }
+  .s1 .trail { border: 2px solid #4a4036; border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px; }
+  .s1 .bar { border: 1.5px solid #4a4036; border-radius: 99px; }
+  .s1 .bar i { background: #e2a07c; border-radius: 99px; }
+  .s1 .scene { border-radius: 20px 30px 18px 26px; border: 2px solid #4a4036; }
+  .s1 .lbl { font-size: 22px; }
+  .s1 .tm { font-size: 76px; font-weight: 700; }
+  .s1 .btn { background: #e39a77; color: #fffaf0; font-weight: 700; font-size: 26px; border: 2px solid #4a4036; border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
+  .s1 .el { filter: url(#w-wob); }
+  .s1 .el .body, .s1 .el .headc, .s1 .el .leg, .s1 .el .trunk, .s1 .el .ear { fill: #b9c3d3; stroke: #4f5566; stroke-width: 1.8; }
+  .s1 .el .leg.far { fill: #9ca7ba; }
+  .s1 .el .belly { fill: #8e99ae; opacity: .3; }
+  .s1 .el .ear-in { fill: #eeb0b5; opacity: .8; }
+  .s1 .el .eye { fill: #3b3a44; } .s1 .el .shine { fill: #fff; }
+  .s1 .el .cheek { fill: #f19aa6; opacity: .5; }
+  .s1 .el .smile, .s1 .el .tl { fill: none; stroke: #4f5566; stroke-width: 2; stroke-linecap: round; }
+  .s1 .el .tl-tip { fill: #4f5566; }
+
+  /* ---------- 2. Kawaii sticker ---------- */
+  .s2 { background: #fff4f8; color: #3d2c4d; font-family: "Baloo 2", sans-serif; }
+  .s2 .nm { font-weight: 800; }
+  .s2 .icons span { background: #fff; border: 3px solid #3d2c4d; border-radius: 16px; box-shadow: 0 3px 0 #3d2c4d; }
+  .s2 .trail { background: #fff; border: 3px solid #3d2c4d; border-radius: 20px; box-shadow: 0 4px 0 #3d2c4d; font-weight: 600; }
+  .s2 .bar { background: #ffe0ec; border: 2.5px solid #3d2c4d; border-radius: 99px; height: 14px; overflow: hidden; }
+  .s2 .bar i { background: repeating-linear-gradient(45deg, #ff8fb1 0 8px, #ffa9c4 8px 16px); }
+  .s2 .scene { border: 3px solid #3d2c4d; border-radius: 28px; box-shadow: 0 5px 0 #3d2c4d; }
+  .s2 .panel { background: #fff; border: 3px solid #3d2c4d; border-radius: 28px; box-shadow: 0 5px 0 #3d2c4d; }
+  .s2 .tm { font-weight: 800; font-size: 58px; }
+  .s2 .btn { background: #ff8fb1; color: #fff; font-weight: 800; border: 3px solid #3d2c4d; border-radius: 99px; box-shadow: 0 5px 0 #3d2c4d; text-shadow: 0 2px 0 #d9618a; }
+  .s2 .el { filter: url(#k-sticker); }
+  .s2 .el .body, .s2 .el .headc, .s2 .el .leg, .s2 .el .trunk, .s2 .el .ear { fill: #cfd5f3; stroke: #3d2c4d; stroke-width: 4.5; stroke-linejoin: round; }
+  .s2 .el .leg.far { fill: #b6bde6; }
+  .s2 .el .belly { fill: #e2e6fb; }
+  .s2 .el .ear-in { fill: #ffc2d7; }
+  .s2 .el .eye { fill: #3d2c4d; rx: 8px; ry: 9.5px; }
+  .s2 .el .shine { fill: #fff; r: 3px; }
+  .s2 .el .cheek { fill: #ff9cbd; rx: 9px; ry: 5.5px; }
+  .s2 .el .smile, .s2 .el .tl { fill: none; stroke: #3d2c4d; stroke-width: 3.5; stroke-linecap: round; }
+  .s2 .el .tl-tip { fill: #3d2c4d; }
+  .s2 .el .hd { transform-origin: 160px 80px; transform: translate(-4px, -8px) scale(1.16); }
+  .s2 .el .bodyg { transform-origin: 110px 165px; transform: scale(.9, .86); }
+  .s2 .el .deco.k { display: inline; }
+
+  /* ---------- 3. Indian folk (Gond / Madhubani inspired) ---------- */
+  .s3 { background: #f8e7c0; color: #3a1f12; font-family: "Yatra One", serif; }
+  .s3 .icons span { background: #8e2b20; border: 2px dotted #f6c445; border-radius: 50%; outline: 2px solid #3a1f12; }
+  .s3 .trail { background: #fff3d6; border: 3px double #8e2b20; border-radius: 8px; }
+  .s3 .bar { background: repeating-linear-gradient(90deg, #f6c445 0 6px, #fff3d6 6px 10px); border: 2px solid #3a1f12; border-radius: 99px; }
+  .s3 .bar i { background: #8e2b20; border-radius: 99px; }
+  .s3 .scene { border: 4px solid #3a1f12; border-radius: 10px; outline: 3px dotted #8e2b20; outline-offset: 4px; margin: 4px; }
+  .s3 .panel { background: #fff3d6; border: 3px double #8e2b20; border-radius: 10px; }
+  .s3 .tm { color: #8e2b20; font-size: 64px; }
+  .s3 .btn { background: #8e2b20; color: #f6c445; border: 3px dotted #f6c445; outline: 3px solid #3a1f12; border-radius: 40px; }
+  .s3 .el .body, .s3 .el .headc { fill: url(#f-dots); }
+  .s3 .el .body, .s3 .el .headc, .s3 .el .leg, .s3 .el .trunk, .s3 .el .ear, .s3 .el .ear-in { stroke: #1b1b1b; stroke-width: 3.2; stroke-linejoin: round; }
+  .s3 .el .leg, .s3 .el .trunk { fill: url(#f-dash); }
+  .s3 .el .leg.far { fill: url(#f-dash2); }
+  .s3 .el .ear { fill: url(#f-ear); }
+  .s3 .el .ear-in { fill: url(#f-earin); stroke-width: 2.2; }
+  .s3 .el .belly, .s3 .el .cheek { display: none; }
+  .s3 .el .eye { fill: #fff; stroke: #1b1b1b; stroke-width: 2.5; rx: 8px; ry: 5.5px; }
+  .s3 .el .shine { fill: #1b1b1b; r: 3.2px; cx: 177px; cy: 68px; }
+  .s3 .el .smile, .s3 .el .tl { fill: none; stroke: #1b1b1b; stroke-width: 3; stroke-linecap: round; }
+  .s3 .el .tl-tip { fill: #8e2b20; stroke: #1b1b1b; stroke-width: 2; }
+  .s3 .el .deco.f { display: inline; }
+
+  /* ---------- 4. Cozy pixel art ---------- */
+  .s4 { background: #f3e5c4; color: #3b2d4a; font-family: "Pixelify Sans", monospace; border-radius: 0; }
+  .s4 .nm { font-weight: 700; }
+  .s4 .icons span { background: #fff6dc; border: 4px solid #3b2d4a; box-shadow: 4px 4px 0 #3b2d4a; }
+  .s4 .trail { background: #fff6dc; border: 4px solid #3b2d4a; box-shadow: 4px 4px 0 #3b2d4a; }
+  .s4 .bar { background: #e6d3a6; border: 3px solid #3b2d4a; height: 14px; }
+  .s4 .bar i { background: repeating-linear-gradient(90deg, #7cbf5a 0 8px, #5fa04e 8px 10px); }
+  .s4 .scene { border: 4px solid #3b2d4a; box-shadow: 4px 4px 0 #3b2d4a; }
+  .s4 .scene canvas { image-rendering: pixelated; }
+  .s4 .panel { background: #fff6dc; border: 4px solid #3b2d4a; box-shadow: 4px 4px 0 #3b2d4a; }
+  .s4 .tm { font-weight: 700; font-size: 64px; letter-spacing: 2px; }
+  .s4 .btn { background: #7cbf5a; color: #fff; font-weight: 700; border: 4px solid #3b2d4a; box-shadow: inset -4px -4px 0 #5a9a44, 4px 4px 0 #3b2d4a; text-shadow: 2px 2px 0 #3b2d4a; }
+
+  /* ---------- 5. Paper cut-out craft ---------- */
+  .s5 { background: #e8d9bd; color: #4a3523; font-family: "Sniglet", sans-serif; }
+  .s5 .nm { font-weight: 800; }
+  .s5 .icons span { background: #fffaf0; border-radius: 12px; box-shadow: 0 3px 4px rgba(90,59,28,.35); transform: rotate(-3deg); }
+  .s5 .icons span:nth-child(2) { transform: rotate(2deg); }
+  .s5 .trail { background: #fffaf0; box-shadow: 0 3px 6px rgba(90,59,28,.3); border-radius: 4px; position: relative; transform: rotate(-.6deg); }
+  .s5 .trail::before { content: ""; position: absolute; left: 50%; top: -9px; width: 70px; height: 18px; margin-left: -35px; background: rgba(240, 200, 120, .75); transform: rotate(-3deg); }
+  .s5 .bar { background: #ead9bb; border-radius: 99px; }
+  .s5 .bar i { background: #f08a4b; border-radius: 99px; box-shadow: 0 2px 2px rgba(90,59,28,.3); }
+  .s5 .scene { border-radius: 14px; box-shadow: 0 4px 10px rgba(90,59,28,.35); }
+  .s5 .panel { background: #fffaf0; box-shadow: 0 4px 8px rgba(90,59,28,.3); border-radius: 6px; transform: rotate(.5deg); }
+  .s5 .tm { font-weight: 800; font-size: 62px; }
+  .s5 .btn { background: #f08a4b; color: #fffaf0; font-weight: 800; border-radius: 14px; box-shadow: 0 4px 6px rgba(90,59,28,.4); border: 2px dashed rgba(255,250,240,.7); outline: 5px solid #f08a4b; }
+  .s5 .el > g > *, .s5 .el > * { filter: url(#pc); }
+  .s5 .el .body, .s5 .el .headc, .s5 .el .leg, .s5 .el .trunk, .s5 .el .ear { fill: #a9b8d0; }
+  .s5 .el .leg.far { fill: #8d9db8; }
+  .s5 .el .belly { fill: #bfcadd; }
+  .s5 .el .ear-in { fill: #f4a6b6; stroke: #fffaf0; stroke-width: 1.8; stroke-dasharray: 5 4; }
+  .s5 .el .eye { fill: #2f2a3a; } .s5 .el .shine { fill: #fff; }
+  .s5 .el .cheek { fill: #f48fa6; }
+  .s5 .el .smile, .s5 .el .tl { fill: none; stroke: #4a3523; stroke-width: 3; stroke-linecap: round; filter: none !important; }
+  .s5 .el .tl-tip { fill: #4a3523; }
+  .s5 .el .hd > *, .s5 .el .bodyg > * { filter: url(#pc); }
+  .s5 .el .hd > .smile { filter: none; }
+</style>
+</head>
+<body>
+<div class="gallery" id="gallery"></div>
+
+<script>
+// ---------- Shared calf drawing (same pose in every style) ----------
+function elephant(extraBody = "", extraHead = "") {
+  return `
+  <g class="el">
+    <g class="bodyg">
+      <g class="tail"><path class="tl" d="M46 92 Q30 100 32 118"/><circle class="tl-tip" cx="32" cy="121" r="4.5"/></g>
+      <rect class="leg far" x="58" y="108" width="20" height="54" rx="9"/>
+      <rect class="leg far" x="128" y="108" width="20" height="54" rx="9"/>
+      <ellipse class="body" cx="100" cy="98" rx="60" ry="44"/>
+      <ellipse class="belly" cx="104" cy="120" rx="42" ry="15"/>
+      ${extraBody}
+      <rect class="leg" x="74" y="112" width="21" height="52" rx="9"/>
+      <rect class="leg" x="142" y="112" width="21" height="52" rx="9"/>
+    </g>
+    <g class="hd">
+      <circle class="headc" cx="160" cy="76" r="36"/>
+      <path class="trunk" d="M178 78 Q212 96 208 126 Q207 135 214 135 Q221 135 221 142 Q220 150 210 149 Q194 148 195 130 Q197 108 172 98"/>
+      <path class="ear" d="M146 54 C112 46 106 104 136 110 C150 112 156 94 152 76 Z"/>
+      <path class="ear-in" d="M144 62 C120 58 118 98 138 102 C147 103 150 90 147 78 Z"/>
+      <ellipse class="eye" cx="176" cy="68" rx="5.2" ry="6.4"/>
+      <circle class="shine" cx="178" cy="65.5" r="1.8"/>
+      <ellipse class="cheek" cx="178" cy="86" rx="7" ry="4.5"/>
+      <path class="smile" d="M180 99 Q186 103 192 98"/>
+      ${extraHead}
+    </g>
+  </g>`;
+}
+
+function phone(cls, sceneHTML) {
+  return `
+  <div class="phone ${cls}">
+    <div class="hdr">
+      <div><div class="nm">Gajju</div><div class="sub">Newborn calf · Kerala Forest</div></div>
+      <div class="icons"><span>🗺️</span><span>📔</span><span>⚙️</span></div>
+    </div>
+    <div class="trail"><div class="row"><span>🍌 Banana Grove</span><span>💦 Waterfall · 22 min</span></div><div class="bar"><i></i></div></div>
+    <div class="scene">${sceneHTML}</div>
+    <div class="panel"><div class="lbl">Walking with Gajju · stay focused</div><div class="tm">24:59</div><div class="btn">Give up</div></div>
+  </div>`;
+}
+
+// ---------- 1. Storybook watercolor ----------
+const s1 = `
+<svg viewBox="0 0 390 460" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="w-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe4dc"/><stop offset="1" stop-color="#f7efdc"/></linearGradient>
+    <filter id="w-wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="w-soft" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="9" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="14" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="1.2"/></filter>
+    <filter id="w-blur"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="w-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .25  .35 0 0 0 -.1"/></filter>
+  </defs>
+  <rect width="390" height="460" fill="url(#w-sky)"/>
+  <circle cx="300" cy="92" r="44" fill="#f6cf8a" opacity=".75" filter="url(#w-soft)"/>
+  <ellipse cx="110" cy="110" rx="70" ry="20" fill="#fff" opacity=".7" filter="url(#w-blur)"/>
+  <ellipse cx="220" cy="160" rx="60" ry="14" fill="#fff" opacity=".6" filter="url(#w-blur)"/>
+  <path d="M0 300 C70 250 140 255 210 285 C280 315 330 260 390 270 L390 460 L0 460Z" fill="#a8cfa2" opacity=".55" filter="url(#w-soft)"/>
+  <path d="M0 335 C90 305 170 322 260 338 C320 348 360 330 390 336 L390 460 L0 460Z" fill="#86ba86" opacity=".5" filter="url(#w-soft)"/>
+  <path d="M332 402 Q326 345 334 290" stroke="#8b6b4e" stroke-width="7" fill="none" stroke-linecap="round" filter="url(#w-wob)"/>
+  <circle cx="318" cy="292" r="34" fill="#5f9f69" opacity=".45" filter="url(#w-soft)"/>
+  <circle cx="352" cy="300" r="30" fill="#5f9f69" opacity=".45" filter="url(#w-soft)"/>
+  <circle cx="336" cy="262" r="30" fill="#6fae73" opacity=".45" filter="url(#w-soft)"/>
+  <path d="M40 400 Q44 360 38 330" stroke="#8b6b4e" stroke-width="5" fill="none" stroke-linecap="round" filter="url(#w-wob)"/>
+  <circle cx="30" cy="330" r="24" fill="#6fae73" opacity=".45" filter="url(#w-soft)"/>
+  <circle cx="54" cy="322" r="22" fill="#5f9f69" opacity=".45" filter="url(#w-soft)"/>
+  <path d="M0 392 C100 382 250 390 390 385 L390 460 L0 460Z" fill="#e6cf9e" opacity=".8" filter="url(#w-soft)"/>
+  <path d="M28 400 l-4 -12 M30 400 l1 -14 M32 400 l5 -11 M250 404 l-4 -11 M252 404 l1 -13 M254 404 l5 -10 M362 398 l-4 -12 M364 398 l1 -14" stroke="#6f9d63" stroke-width="2" stroke-linecap="round" filter="url(#w-wob)"/>
+  <ellipse cx="165" cy="428" rx="95" ry="9" fill="#8a7d6a" opacity=".22" filter="url(#w-soft)"/>
+  <g transform="translate(48 245) scale(1.1)">${elephant()}</g>
+  <path d="M215 160 q6 -8 12 0 q6 -8 12 0" stroke="#4a4036" stroke-width="1.6" fill="none" filter="url(#w-wob)"/>
+  <rect width="390" height="460" filter="url(#w-paper)"/>
+</svg>`;
+
+// ---------- 2. Kawaii sticker ----------
+function sparkle(x, y, s) {
+  return `<path d="M${x} ${y - 10 * s} Q${x + 2 * s} ${y - 2 * s} ${x + 10 * s} ${y} Q${x + 2 * s} ${y + 2 * s} ${x} ${y + 10 * s} Q${x - 2 * s} ${y + 2 * s} ${x - 10 * s} ${y} Q${x - 2 * s} ${y - 2 * s} ${x} ${y - 10 * s}Z" fill="#ffe27a" stroke="#3d2c4d" stroke-width="3" stroke-linejoin="round"/>`;
+}
+const flower = (x, y, c = "#ff8fb1") => [0, 72, 144, 216, 288].map(a => {
+  const r = a * Math.PI / 180; return `<circle cx="${x + Math.cos(r) * 7}" cy="${y + Math.sin(r) * 7}" r="6" fill="${c}" stroke="#3d2c4d" stroke-width="2.5"/>`;
+}).join("") + `<circle cx="${x}" cy="${y}" r="4.5" fill="#ffe27a" stroke="#3d2c4d" stroke-width="2.5"/>`;
+
+const s2 = `
+<svg viewBox="0 0 390 460" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <pattern id="k-dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.4" fill="#fff" opacity=".7"/><circle cx="19" cy="19" r="2.4" fill="#fff" opacity=".7"/></pattern>
+    <filter id="k-sticker" x="-15%" y="-15%" width="130%" height="135%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/>
+      <feFlood flood-color="#ffffff" result="wf"/><feComposite in="wf" in2="d" operator="in" result="w"/>
+      <feOffset in="d" dy="5" result="od"/><feFlood flood-color="#3d2c4d" flood-opacity=".25" result="sf"/><feComposite in="sf" in2="od" operator="in" result="sh"/>
+      <feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="390" height="460" fill="#bdeee2"/>
+  <rect width="390" height="460" fill="url(#k-dots)"/>
+  <circle cx="306" cy="88" r="36" fill="#ffe27a" stroke="#3d2c4d" stroke-width="4"/>
+  <circle cx="295" cy="85" r="3.5" fill="#3d2c4d"/><circle cx="317" cy="85" r="3.5" fill="#3d2c4d"/>
+  <path d="M299 96 Q306 102 313 96" stroke="#3d2c4d" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="288" cy="95" rx="5" ry="3" fill="#ffad9c"/><ellipse cx="324" cy="95" rx="5" ry="3" fill="#ffad9c"/>
+  <path d="M46 150 a20 20 0 0 1 30 -20 a26 26 0 0 1 48 6 a18 18 0 0 1 6 34 h-80 a16 16 0 0 1 -4 -20z" fill="#fff" stroke="#3d2c4d" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M190 210 a14 14 0 0 1 22 -14 a18 18 0 0 1 34 5 a13 13 0 0 1 4 24 h-56 a12 12 0 0 1 -4 -15z" fill="#fff" stroke="#3d2c4d" stroke-width="4" stroke-linejoin="round"/>
+  ${sparkle(160, 70, 1)}${sparkle(240, 140, .7)}${sparkle(40, 250, .8)}${sparkle(360, 200, .6)}
+  <path d="M-6 330 C80 280 170 292 240 320 C300 345 350 300 396 304 L396 466 L-6 466Z" fill="#a9e3a1" stroke="#3d2c4d" stroke-width="4"/>
+  <ellipse cx="340" cy="384" rx="44" ry="30" fill="#7fcf86" stroke="#3d2c4d" stroke-width="4"/>
+  <circle cx="330" cy="380" r="2.5" fill="#3d2c4d"/><circle cx="348" cy="380" r="2.5" fill="#3d2c4d"/><path d="M335 388 q4 3 8 0" stroke="#3d2c4d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="30" cy="392" rx="38" ry="24" fill="#7fcf86" stroke="#3d2c4d" stroke-width="4"/>
+  <path d="M-6 398 C120 386 260 396 396 388 L396 466 L-6 466Z" fill="#ffd8c8" stroke="#3d2c4d" stroke-width="4"/>
+  ${flower(60, 430, "#ff8fb1")}${flower(300, 440, "#b9a6ff")}${flower(360, 420, "#ff8fb1")}
+  <ellipse cx="168" cy="430" rx="90" ry="9" fill="#3d2c4d" opacity=".12"/>
+  <g transform="translate(52 248) scale(1.08)">${elephant("", `<g class="deco k">${flower(150, 42, "#ff8fb1")}<circle cx="186" cy="64" r="2.4" fill="#fff"/></g>`)}</g>
+  <path d="M262 236 c-6 -10 -20 -2 -12 8 l12 12 l12 -12 c8 -10 -6 -18 -12 -8z" fill="#ff8fb1" stroke="#3d2c4d" stroke-width="3" stroke-linejoin="round"/>
+</svg>`;
+
+// ---------- 3. Indian folk ----------
+function triangles(y, h, flip, color) {
+  let d = "";
+  for (let x = 0; x < 390; x += 16) d += flip ? `M${x} ${y} L${x + 8} ${y - h} L${x + 16} ${y}Z ` : `M${x} ${y} L${x + 8} ${y + h} L${x + 16} ${y}Z `;
+  return `<path d="${d}" fill="${color}" stroke="#1b1b1b" stroke-width="1.5"/>`;
+}
+function leaves(cx, cy, n, r, size) {
+  let out = "";
+  for (let i = 0; i < n; i++) {
+    const a = -170 + (160 / (n - 1)) * i, rad = a * Math.PI / 180;
+    const x = cx + Math.cos(rad) * r, y = cy + Math.sin(rad) * r * .8;
+    out += `<path d="M${cx} ${cy} L${x} ${y}" stroke="#1b1b1b" stroke-width="3"/>`;
+    out += `<ellipse cx="${x}" cy="${y}" rx="${size}" ry="${size * .45}" transform="rotate(${a} ${x} ${y})" fill="url(#f-leaf)" stroke="#1b1b1b" stroke-width="2.4"/>`;
+  }
+  return out;
+}
+function rays(cx, cy) {
+  let out = "";
+  for (let i = 0; i < 18; i++) {
+    const a = i * 20 * Math.PI / 180;
+    out += `<path d="M${cx + Math.cos(a) * 42} ${cy + Math.sin(a) * 42} L${cx + Math.cos(a) * 60} ${cy + Math.sin(a) * 60}" stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round"/>`;
+    out += `<circle cx="${cx + Math.cos(a + .17) * 52}" cy="${cy + Math.sin(a + .17) * 52}" r="2.4" fill="#8e2b20"/>`;
+  }
+  return out;
+}
+const folkBird = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M0 0 Q20 -18 40 -4 Q46 0 52 -2 L46 6 Q30 16 8 10 Q-6 12 -14 4 Q-6 4 0 0Z" fill="url(#f-ear)" stroke="#1b1b1b" stroke-width="2.4"/>
+  <circle cx="38" cy="-3" r="2.4" fill="#1b1b1b"/><path d="M14 -2 Q22 -16 30 -4" fill="#f6c445" stroke="#1b1b1b" stroke-width="2"/></g>`;
+
+const s3 = `
+<svg viewBox="0 0 390 460" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <pattern id="f-dots" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#2c5a87"/><circle cx="2.5" cy="2.5" r="1.4" fill="#fff"/><circle cx="7.5" cy="7.5" r="1.4" fill="#f6c445"/></pattern>
+    <pattern id="f-dash" width="9" height="8" patternUnits="userSpaceOnUse"><rect width="9" height="8" fill="#2c5a87"/><path d="M1.5 4 H7.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></pattern>
+    <pattern id="f-dash2" width="9" height="8" patternUnits="userSpaceOnUse"><rect width="9" height="8" fill="#1d3f63"/><path d="M1.5 4 H7.5" stroke="#9fc1e3" stroke-width="1.6" stroke-linecap="round"/></pattern>
+    <pattern id="f-ear" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="#c73a2b"/><path d="M0 4 H8" stroke="#f6c445" stroke-width="2.2"/></pattern>
+    <pattern id="f-earin" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#f6c445"/><circle cx="4" cy="4" r="1.5" fill="#8e2b20"/></pattern>
+    <pattern id="f-leaf" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#3e8e4e"/><path d="M0 3 H6" stroke="#b9e07a" stroke-width="1.3"/></pattern>
+    <pattern id="f-ground" width="20" height="12" patternUnits="userSpaceOnUse"><rect width="20" height="12" fill="#8e4a25"/><path d="M0 8 Q5 2 10 8 T20 8" stroke="#f2c46d" stroke-width="1.8" fill="none"/></pattern>
+    <pattern id="f-cloth" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#b0242a"/><circle cx="7" cy="7" r="2.6" fill="#f6c445" stroke="#1b1b1b" stroke-width=".8"/><circle cx="0" cy="0" r="1.3" fill="#fff"/><circle cx="14" cy="14" r="1.3" fill="#fff"/></pattern>
+    <pattern id="f-bg" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#f4bb44"/><circle cx="11" cy="11" r="1.2" fill="#e09a26"/></pattern>
+  </defs>
+  <rect width="390" height="460" fill="url(#f-bg)"/>
+  ${triangles(0, 14, false, "#8e2b20")}
+  <circle cx="302" cy="98" r="36" fill="#d9472f" stroke="#1b1b1b" stroke-width="3.5"/>
+  <circle cx="302" cy="98" r="22" fill="none" stroke="#f6e1a8" stroke-width="3.5" stroke-dasharray="1 6" stroke-linecap="round"/>
+  ${rays(302, 98)}
+  ${folkBird(110, 92, 1)}${folkBird(176, 140, .7)}
+  <path d="M50 400 C56 340 52 290 60 236 L72 236 C70 290 72 340 80 400Z" fill="#6b3a1f" stroke="#1b1b1b" stroke-width="3"/>
+  <path d="M56 300 h18 M57 330 h18 M55 360 h20" stroke="#f2c46d" stroke-width="2" stroke-dasharray="3 3"/>
+  ${leaves(66, 236, 9, 52, 20)}${leaves(66, 236, 6, 26, 13)}
+  <path d="M352 400 C354 370 352 345 356 320 L364 320 C364 345 366 370 370 400Z" fill="#6b3a1f" stroke="#1b1b1b" stroke-width="3"/>
+  ${leaves(360, 320, 7, 34, 14)}
+  <path d="M-4 396 Q195 380 394 396 L394 446 L-4 446Z" fill="url(#f-ground)" stroke="#1b1b1b" stroke-width="3"/>
+  <rect x="0" y="446" width="390" height="14" fill="#8e2b20"/>
+  ${triangles(446, 12, true, "#f6c445")}
+  <g transform="translate(52 238) scale(1.1)">${elephant(
+    `<g class="deco f">
+      <path d="M64 62 Q100 46 138 60 L134 110 Q100 120 68 110 Z" fill="url(#f-cloth)" stroke="#1b1b1b" stroke-width="3"/>
+      <path d="M68 110 L74 120 L80 112 L86 122 L92 113 L98 123 L104 114 L110 123 L116 113 L122 121 L128 112 L134 118 L134 110 Q100 120 68 110Z" fill="#f6c445" stroke="#1b1b1b" stroke-width="2"/>
+      <rect x="74" y="146" width="21" height="7" fill="#f6c445" stroke="#1b1b1b" stroke-width="2"/>
+      <rect x="142" y="146" width="21" height="7" fill="#f6c445" stroke="#1b1b1b" stroke-width="2"/>
+    </g>`,
+    `<g class="deco f">
+      <path d="M168 34 Q176 46 168 56 Q160 46 168 34Z" fill="#f6c445" stroke="#1b1b1b" stroke-width="2.4"/>
+      <circle cx="168" cy="47" r="2.5" fill="#c73a2b"/>
+      ${[0,1,2,3,4,5].map(i => `<circle cx="${140 + i * 8}" cy="${50 - Math.sin(i / 5 * Math.PI) * 6}" r="2.6" fill="#fff" stroke="#1b1b1b" stroke-width="1.2"/>`).join("")}
+      <path d="M185 96 q4 6 0 12" stroke="#f6c445" stroke-width="3" fill="none"/>
+    </g>`)}</g>
+</svg>`;
+
+// ---------- 5. Paper cut-out ----------
+const s5 = `
+<svg viewBox="0 0 390 460" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <filter id="pc" x="-20%" y="-20%" width="140%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .28 0 0 0 -.08" result="nn"/>
+      <feComposite in="nn" in2="SourceAlpha" operator="in" result="tex"/>
+      <feMerge result="m"><feMergeNode in="SourceGraphic"/><feMergeNode in="tex"/></feMerge>
+      <feDropShadow in="m" dx="0" dy="3" stdDeviation="2.6" flood-color="#5a3b1c" flood-opacity=".38"/>
+    </filter>
+  </defs>
+  <rect width="390" height="460" fill="#fde5c2"/>
+  <g filter="url(#pc)"><circle cx="300" cy="100" r="62" fill="#fbd29b"/></g>
+  <g filter="url(#pc)"><circle cx="300" cy="100" r="45" fill="#f8b06a"/></g>
+  <g filter="url(#pc)"><circle cx="300" cy="100" r="28" fill="#f58e4c"/></g>
+  <g filter="url(#pc)"><path d="M40 150 q4 -26 30 -22 q10 -22 38 -10 q24 -6 28 18 q18 4 12 18 h-104 q-14 -2 -4 -4z" fill="#fffaf0"/></g>
+  <g filter="url(#pc)"><path d="M180 200 q2 -18 22 -16 q8 -16 28 -8 q18 -4 20 12 q12 3 8 12 h-74 q-10 -1 -4 0z" fill="#fffaf0"/></g>
+  <g filter="url(#pc)"><path d="M-4 290 L30 262 L66 278 L110 250 L160 274 L210 252 L262 280 L310 256 L352 272 L394 258 L394 460 L-4 460Z" fill="#a6d39a"/></g>
+  <g filter="url(#pc)"><path d="M-4 330 C60 300 120 312 190 326 C250 338 320 304 394 318 L394 460 L-4 460Z" fill="#74b57d"/></g>
+  <g filter="url(#pc)"><rect x="330" y="300" width="9" height="96" rx="2" fill="#8a5a3a"/></g>
+  <g filter="url(#pc)"><circle cx="334" cy="292" r="34" fill="#3f8a5a"/></g>
+  <g filter="url(#pc)"><circle cx="334" cy="292" r="20" fill="#56a06c"/></g>
+  <g filter="url(#pc)"><path d="M40 396 L40 330 M40 330" stroke="#8a5a3a" stroke-width="8"/><path d="M40 270 L70 336 L10 336Z" fill="#2f7a4f"/></g>
+  <g filter="url(#pc)"><path d="M40 300 L64 352 L16 352Z" fill="#3f8a5a"/></g>
+  <g filter="url(#pc)"><path d="M-4 392 C100 380 250 392 394 384 L394 460 L-4 460Z" fill="#e9c48a"/></g>
+  <g filter="url(#pc)"><path d="M120 420 q10 -6 20 0 M240 430 q10 -6 20 0" stroke="#d1a866" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  <g transform="translate(50 246) scale(1.1)">${elephant()}</g>
+</svg>`;
+
+// ---------- 4. Pixel art (drawn on a canvas) ----------
+function drawPixel(canvas) {
+  const W = 65, H = 77, P = 6;
+  canvas.width = W * P; canvas.height = H * P;
+  const g = canvas.getContext("2d");
+  const px = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; g.fillStyle = c; g.fillRect(x * P, y * P, P, P); };
+
+  // sky with dithered bands
+  const bands = [[0, "#86c9e2"], [16, "#a3d6e4"], [30, "#c4e5dd"], [44, "#e6f0d4"]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let c = bands[0][1];
+    for (let i = 0; i < bands.length; i++) {
+      if (y >= bands[i][0]) c = bands[i][1];
+      if (i > 0 && y === bands[i][0] - 1 && (x + y) % 2 === 0) c = bands[i][1];
+      if (i > 0 && y === bands[i][0] - 2 && x % 4 === 0) c = bands[i][1];
+    }
+    px(x, y, c);
+  }
+  // sun
+  for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) {
+    const d = Math.hypot(x, y);
+    if (d <= 6.2) px(50 + x, 13 + y, "#fff3b0");
+    else if (d <= 7.6 && (x + y) % 2 === 0) px(50 + x, 13 + y, "#ffe490");
+  }
+  // clouds
+  const cloud = (cx, cy, w) => { for (let x = 0; x < w; x++) { px(cx + x, cy, "#ffffff"); if (x > 1 && x < w - 2) px(cx + x, cy - 1, "#ffffff"); if (x > 3 && x < w - 5) px(cx + x, cy - 2, "#ffffff"); px(cx + x, cy + 1, "#dbeef3"); } };
+  cloud(6, 12, 14); cloud(26, 22, 10);
+  // far hills
+  for (let x = 0; x < W; x++) {
+    const h = 44 + Math.round(4 * Math.sin(x / 6) + 2 * Math.sin(x / 2.7));
+    for (let y = h; y < 62; y++) px(x, y, y === h ? "#a9d498" : "#86bf82");
+  }
+  for (let x = 0; x < W; x++) {
+    const h = 52 + Math.round(3 * Math.sin(x / 5 + 2));
+    for (let y = h; y < 62; y++) px(x, y, y === h ? "#7dbb75" : "#64a765");
+  }
+  // palm trees
+  const palm = (bx) => {
+    for (let y = 36; y < 63; y++) { const off = Math.round(Math.sin(y / 6) * 1.2); px(bx + off, y, "#8a6248"); px(bx + 1 + off, y, "#a57656"); if (y % 3 === 0) px(bx + off, y, "#6d4a35"); }
+    const top = [bx + 1, 35];
+    const fronds = [[-1, 0], [1, 0], [-1, 1], [1, 1], [-1, -1], [1, -1], [0, -1]];
+    fronds.forEach(([dx, dy]) => {
+      for (let i = 1; i <= 7; i++) {
+        const x = top[0] + dx * i, y = top[1] + dy * i + Math.floor(i * i / 14);
+        px(x, y, "#4f9a55"); px(x, y + 1, "#3b7f45");
+      }
+    });
+    px(top[0], top[1], "#3b7f45"); px(top[0] - 1, top[1] + 1, "#7a4b2f"); px(top[0] + 1, top[1] + 1, "#7a4b2f");
+  };
+  palm(6); palm(56);
+  // ground
+  for (let x = 0; x < W; x++) {
+    px(x, 62, "#5fa04e"); px(x, 63, "#7cbf5a"); px(x, 64, (x % 3 === 0) ? "#7cbf5a" : "#e2c48c");
+    for (let y = 65; y < 72; y++) px(x, y, ((x * 7 + y * 13) % 11 === 0) ? "#cfae74" : "#e2c48c");
+    px(x, 72, (x % 2) ? "#e2c48c" : "#7cbf5a");
+    for (let y = 73; y < H; y++) px(x, y, ((x * 5 + y * 3) % 9 === 0) ? "#6aab4e" : "#7cbf5a");
+  }
+  [[4, 61], [20, 61], [44, 61], [60, 61]].forEach(([x, y]) => { px(x, y, "#5fa04e"); px(x + 1, y - 1, "#5fa04e"); px(x + 2, y, "#5fa04e"); });
+  // shadow under calf
+  for (let x = 14; x < 50; x++) px(x, 70, "#cfae74");
+  for (let x = 18; x < 46; x++) px(x, 71, "#cfae74");
+
+  // calf sprite (rasterised from simple shapes, then outlined)
+  const OX = 10, OY = 37, SW = 48, SH = 34;
+  const mask = () => Array.from({ length: SH }, () => Array(SW).fill(false));
+  const ell = (m, cx, cy, rx, ry) => { for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) m[y][x] = true; return m; };
+  const rect = (m, x0, y0, w, h) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (y < SH && x < SW) m[y][x] = true; return m; };
+  const blobLine = (m, pts, r) => { pts.forEach(([px_, py_]) => ell(m, px_, py_, r, r)); return m; };
+  const draw = (m, fill, outline) => {
+    for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) if (m[y][x]) {
+      const edge = !(m[y - 1]?.[x]) || !(m[y + 1]?.[x]) || !m[y][x - 1] || !m[y][x + 1];
+      px(OX + x, OY + y, edge && outline ? outline : (typeof fill === "function" ? fill(x, y) : fill));
+    }
+  };
+  const OUT = "#4a4560", SKIN = "#aab3c7", SHADE = "#939cb3", DARK = "#8890a8";
+  // far legs
+  const far = mask(); rect(far, 9, 22, 5, 10); rect(far, 27, 22, 5, 10); draw(far, DARK, OUT);
+  // tail
+  [[5, 15], [4, 16], [4, 17], [3, 18], [3, 19], [2, 20], [3, 20]].forEach(([x, y]) => px(OX + x, OY + y, OUT));
+  // main body + head + trunk + near legs as one outlined shape
+  const main = mask();
+  ell(main, 18, 17, 13, 10);
+  rect(main, 12, 22, 5, 11); rect(main, 30, 22, 5, 11);
+  ell(main, 34, 12, 9, 9);
+  const trunk = [];
+  for (let t = 0; t <= 1; t += .05) { const x = (1 - t) ** 2 * 40 + 2 * (1 - t) * t * 45 + t * t * 43, y = (1 - t) ** 2 * 15 + 2 * (1 - t) * t * 21 + t * t * 28; trunk.push([x, y]); }
+  trunk.push([44.5, 29], [45.5, 28.5]);
+  blobLine(main, trunk, 2.1);
+  draw(main, (x, y) => {
+    if (y >= 23 && x < 30 && !(x >= 12 && x <= 16 && y >= 26)) return SHADE;
+    if ((x === 13 || x === 31) && y >= 24) return SHADE;
+    if (y === 22 && x < 28 && x % 2 === 0) return SHADE;
+    return SKIN;
+  }, OUT);
+  // nails
+  [13, 14, 15, 31, 32, 33].forEach(x => px(OX + x, OY + 32, "#eef0f5"));
+  // head tuft
+  [[31, 2], [33, 2], [35, 2], [32, 1], [34, 1]].forEach(([x, y]) => px(OX + x, OY + y, OUT));
+  // ear
+  const ear = mask(); ell(ear, 27, 13, 5.2, 7.2); draw(ear, SKIN, OUT);
+  const earIn = mask(); ell(earIn, 27, 13, 3, 5); for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) if (earIn[y][x]) px(OX + x, OY + y, x === 26 && y < 13 ? "#f7c3cc" : "#f0a1b2");
+  // face
+  [[37, 9], [38, 9], [37, 10], [38, 10], [37, 11], [38, 11]].forEach(([x, y]) => px(OX + x, OY + y, "#2b2340"));
+  px(OX + 38, OY + 9, "#ffffff");
+  [[37, 14], [38, 14], [39, 14]].forEach(([x, y]) => px(OX + x, OY + y, "#f29bb0"));
+  [[39, 16], [40, 17], [41, 17]].forEach(([x, y]) => px(OX + x, OY + y, "#6d6585"));
+  // little butterfly
+  [[46, 30], [48, 30], [47, 31], [46, 32], [48, 32]].forEach(([x, y], i) => px(x, y, i === 2 ? "#3b2d4a" : "#ff9ec4"));
+}
+
+// ---------- Build gallery ----------
+const STYLES = [
+  ["s1", "1 · Storybook Watercolor", "Soft paint washes, wobbly ink lines, paper grain. Calm, cozy, bedtime-story feel.", s1],
+  ["s2", "2 · Kawaii Sticker", "Chubby shapes, thick outlines, sticker border, pastel colors, sparkles. Very shareable on Instagram/TikTok.", s2],
+  ["s3", "3 · Indian Folk Art", "Inspired by Gond & Madhubani paintings: dot and line patterns, festive cloth, bold borders. Unique, rooted in India.", s3],
+  ["s4", "4 · Cozy Pixel Art", "Retro 16-bit game look with chunky pixels. Feels like a cozy farming game; easy to make many items.", `<canvas id="pix"></canvas>`],
+  ["s5", "5 · Paper Cut-out Craft", "Layered paper pieces with soft shadows and stitches. Handmade, warm, toy-like.", s5],
+];
+document.getElementById("gallery").innerHTML = STYLES.map(([cls, title, desc, scene]) =>
+  `<div class="shot" id="shot-${cls}"><div class="cap"><b>${title}</b><span>${desc}</span></div>${phone(cls, scene)}</div>`).join("");
+drawPixel(document.getElementById("pix"));
+document.querySelector(".s4 .scene canvas").style.objectFit = "cover";
+document.querySelector(".s4 .scene canvas").style.objectPosition = "bottom";
+</script>
+</body>
+</html>
