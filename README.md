@@ -38,6 +38,7 @@ Then open http://localhost:8765. Turn on **Demo mode** in Settings to make 1 min
 | `web-prototype/` | The app: `index.html`, `styles.css`, `app.js` |
 | `art-styles/` | The 5 art directions explored (watercolor, kawaii, Indian folk, pixel, paper cut-out) and their sample images |
 | `screenshots/` | Screenshots of every screen |
+| `docs/` | [Ideation document](docs/IDEATION.md) and [High-Level Design](docs/HLD.md) for the Android app (iOS-ready) |
 
 ## Status
 
