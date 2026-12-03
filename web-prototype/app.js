@@ -3,41 +3,13 @@
 
 (() => {
   // ---------- Content ----------
-  const REGIONS = {
-    kerala: { name: "Kerala Forest", short: "KERALA" },
-    thai: { name: "Thai Riverlands", short: "THAILAND" },
-    serengeti: { name: "Serengeti", short: "SERENGETI" },
-  };
-
-  // `at` = total focus minutes needed to reach this stop
-  const STOPS = [
-    { id: "nursery", name: "Nursery Clearing", region: "kerala", at: 0, emoji: "🌿", note: "Where {name}'s long walk began." },
-    { id: "banana", name: "Banana Grove", region: "kerala", at: 25, emoji: "🍌", note: "{name} ate one banana. Then six more." },
-    { id: "waterfall", name: "Misty Waterfall", region: "kerala", at: 60, emoji: "💦", note: "{name} stood under the spray and trumpeted." },
-    { id: "teak", name: "Old Teak Tree", region: "kerala", at: 110, emoji: "🌳", note: "The best back-scratching tree in India." },
-    { id: "lotus", name: "Lotus Pond", region: "thai", at: 170, emoji: "🌸", note: "{name} tried to smell every single lotus." },
-    { id: "temple", name: "Riverside Temple", region: "thai", at: 240, emoji: "🏯", note: "Quiet bells, warm stones, a long nap." },
-    { id: "bridge", name: "Bamboo Bridge", region: "thai", at: 320, emoji: "🎋", note: "It creaked. {name} crossed anyway. Brave!" },
-    { id: "acacia", name: "Acacia Shade", region: "serengeti", at: 420, emoji: "🦒", note: "A giraffe shared the shade with {name}." },
-    { id: "waterhole", name: "Great Waterhole", region: "serengeti", at: 530, emoji: "🦛", note: "Mud bath with the hippos. Best day ever." },
-    { id: "kili", name: "Kilimanjaro View", region: "serengeti", at: 660, emoji: "🏔️", note: "{name} saw snow on a mountain for the first time." },
-  ];
-
-  const SIGHTINGS = {
-    kerala: [["a kingfisher", "🐦"], ["a peacock showing off", "🦚"], ["monsoon puddles", "🌧️"], ["a sleepy sloth bear", "🐻"], ["a giant jackfruit", "🍈"], ["a shy deer", "🦌"]],
-    thai: [["a lazy water buffalo", "🐃"], ["floating lanterns", "🏮"], ["a gecko on a wall", "🦎"], ["a mango tree", "🥭"], ["a long-tail boat", "🛶"], ["a sleepy cat", "🐈"]],
-    serengeti: [["zebras in a line", "🦓"], ["a lion yawning", "🦁"], ["pink flamingos", "🦩"], ["a busy dung beetle", "🐞"], ["a baobab tree", "🌳"], ["a meerkat lookout", "🐿️"]],
-  };
-
-  const AGES = [
-    { at: 0, label: "Newborn calf", grow: 0.92 },
-    { at: 120, label: "Wobbly calf", grow: 1.0 },
-    { at: 300, label: "Playful calf", grow: 1.07 },
-    { at: 600, label: "Young elephant", grow: 1.14 },
-  ];
+  // Regions, landmarks, sightings, growth stages and scenery come from
+  // content.js, generated from the mobile app (mobile/scripts/sync-web-prototype.js).
+  const { REGIONS, STOPS, SIGHTINGS, AGES, SCENERY, NAP_CARD, WEATHERS, WEATHER_THOUGHTS, cloudXml, snowGroundXml, leafXml, GUST_XML } = window.LT;
 
   const WALK_THOUGHTS = ["Step by step 🐾", "I can smell water…", "We're doing great!", "Hmm hmm hmm 🎵", "Almost there?", "Look, a butterfly!", "Keep going, I'm with you"];
-  const POKE_THOUGHTS = ["Prrrrr! 🎺", "Hi! Walk with me?", "Hehe, that tickles", "Where are we going today?", "I love you 🩷"];
+  const walkThoughts = () => [...WALK_THOUGHTS, ...(WEATHER_THOUGHTS[state.settings.weather] || [])];
+  const POKE_THOUGHTS = ["Boop! 🎶", "Hi! Walk with me?", "Hehe, that tickles", "Where are we going today?", "I love you 🩷"];
 
   // ---------- State ----------
   const STORE_KEY = "littletusk.v1";
@@ -48,7 +20,7 @@
     naps: 0,
     book: [],
     welcomed: false,
-    settings: { focus: 25, brk: 5, sound: true, demo: false },
+    settings: { focus: 25, brk: 5, sound: true, demo: false, weather: "clear", ambient: true },
   };
   let state = load();
 
@@ -93,107 +65,87 @@
   }
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-  // ---------- Scenery tiles (paper cut-out) ----------
-  // Each layer is a repeating SVG tile. Every shape is wrapped in the paper
-  // filter (grain + soft drop shadow) so it looks like layered craft paper.
-  // Shapes that span the tile run past both edges so the tiles join seamlessly.
+  // ---------- Scenery (paper cut-out tiles from content.js) ----------
   const url = (svg) => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
-  const PAPER = `<defs><filter id='p' x='-10%' y='-25%' width='120%' height='150%'>
-    <feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='5' result='n'/>
-    <feColorMatrix in='n' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .28 0 0 0 -.08' result='nn'/>
-    <feComposite in='nn' in2='SourceAlpha' operator='in' result='t'/>
-    <feMerge result='m'><feMergeNode in='SourceGraphic'/><feMergeNode in='t'/></feMerge>
-    <feDropShadow in='m' dx='0' dy='3' stdDeviation='2.4' flood-color='#5a3b1c' flood-opacity='.35'/>
-  </filter></defs>`;
-  const svg = (w, h, body) => `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${PAPER}${body}</svg>`;
-  const cut = (inner) => `<g filter='url(#p)'>${inner}</g>`;
-
-  // A zig-zag "hand-cut" ridge that starts and ends at the same height
-  function ridge(w, h, base, amp, step, color, seed) {
-    let d = `M-30 ${base} L0 ${base}`;
-    for (let x = step, i = 0; x < w; x += step, i++) d += ` L${x} ${base - amp * (((i * 7 + seed) % 5) / 4)}`;
-    d += ` L${w} ${base} L${w + 30} ${base} L${w + 30} ${h + 20} L-30 ${h + 20}Z`;
-    return cut(`<path d='${d}' fill='${color}'/>`);
-  }
-  // A soft rolling paper hill that also matches at both edges
-  function roll(w, h, base, amp, color) {
-    return cut(`<path d='M-30 ${base} L0 ${base} Q${w / 4} ${base - amp} ${w / 2} ${base} Q${(3 * w) / 4} ${base + amp} ${w} ${base} L${w + 30} ${base} L${w + 30} ${h + 20} L-30 ${h + 20}Z' fill='${color}'/>`);
-  }
-  function lollipop(x, base, r, dark, light) {
-    return cut(`<rect x='${x - 4}' y='${base - r * 2.2}' width='8' height='${r * 2.2}' rx='2' fill='#8a5a3a'/>`) +
-      cut(`<circle cx='${x}' cy='${base - r * 2.3}' r='${r}' fill='${dark}'/>`) +
-      cut(`<circle cx='${x}' cy='${base - r * 2.3}' r='${r * .58}' fill='${light}'/>`);
-  }
-  function palm(x, base, hgt) {
-    const top = base - hgt;
-    let leaves = "";
-    [-150, -115, -70, -35, 10, 200].forEach((a, i) => {
-      leaves += cut(`<path d='M0 0 Q22 -13 46 -2 Q22 4 0 0Z' fill='${i % 2 ? "#3f8a5a" : "#56a06c"}' transform='translate(${x} ${top}) rotate(${a})'/>`);
-    });
-    return cut(`<path d='M${x - 4} ${base} Q${x + 6} ${base - hgt / 2} ${x - 2} ${top} L${x + 4} ${top} Q${x + 12} ${base - hgt / 2} ${x + 5} ${base}Z' fill='#9a6a45'/>`) + leaves;
-  }
-  function pine(x, base, s) {
-    return cut(`<rect x='${x - 3}' y='${base - 20 * s}' width='6' height='${20 * s}' fill='#8a5a3a'/>`) +
-      cut(`<path d='M${x} ${base - 92 * s} L${x + 26 * s} ${base - 38 * s} L${x - 26 * s} ${base - 38 * s}Z' fill='#2f7a4f'/>`) +
-      cut(`<path d='M${x} ${base - 70 * s} L${x + 32 * s} ${base - 18 * s} L${x - 32 * s} ${base - 18 * s}Z' fill='#3f8a5a'/>`);
-  }
-  function bamboo(x, base) {
-    let out = "";
-    [0, 14, 28].forEach((dx, i) => {
-      const top = base - 120 + i * 16;
-      out += cut(`<rect x='${x + dx}' y='${top}' width='10' height='${base - top}' rx='3' fill='${i === 1 ? "#a9cf7c" : "#93bf6c"}'/>`);
-      for (let y = top + 24; y < base - 6; y += 26) out += `<rect x='${x + dx}' y='${y}' width='10' height='3' fill='#6f9a50'/>`;
-      out += cut(`<path d='M0 0 Q14 -8 30 -1 Q14 3 0 0Z' fill='#7fae5c' transform='translate(${x + dx + 6} ${top + 10}) rotate(-20)'/>`);
-    });
-    return out;
-  }
-  function acacia(x, base) {
-    return cut(`<path d='M${x - 4} ${base} L${x - 2} ${base - 60} L${x - 26} ${base - 88} L${x - 20} ${base - 92} L${x + 2} ${base - 68} L${x + 22} ${base - 94} L${x + 28} ${base - 90} L${x + 6} ${base - 60} L${x + 6} ${base}Z' fill='#6b5135'/>`) +
-      cut(`<ellipse cx='${x}' cy='${base - 96}' rx='60' ry='14' fill='#6f7f38'/>`) +
-      cut(`<ellipse cx='${x + 8}' cy='${base - 106}' rx='40' ry='10' fill='#8c9b4a'/>`);
-  }
-  function grassTri(xs, y, color) {
-    return xs.map((x) => cut(`<path d='M${x} ${y} l5 -12 l5 12 l4 -9 l4 9Z' fill='${color}'/>`)).join("");
-  }
-
-  const SCENERY = {
-    kerala: {
-      far: svg(600, 180, ridge(600, 180, 118, 34, 40, "#a6d39a", 2)),
-      mid: svg(520, 170, palm(70, 170, 110) + lollipop(200, 170, 30, "#3f8a5a", "#56a06c") + pine(330, 170, 1) + palm(450, 170, 90) + roll(520, 170, 150, 12, "#74b57d")),
-      ground: svg(400, 90, cut(`<path d='M-30 22 L0 22 Q100 15 200 22 Q300 29 400 22 L430 22 L430 110 L-30 110Z' fill='#e9c48a'/>`) +
-        cut(`<path d='M-30 72 L0 72 Q100 66 200 72 Q300 78 400 72 L430 72 L430 110 L-30 110Z' fill='#74b57d'/>`) +
-        grassTri([20, 150, 290], 24, "#56a06c") + grassTri([80, 240, 360], 74, "#56a06c")),
-    },
-    thai: {
-      far: svg(600, 180, ridge(600, 180, 122, 20, 50, "#f2b98f", 4) +
-        cut(`<path d='M412 120 L468 120 L458 98 L450 74 L444 50 L440 22 L436 50 L430 74 L422 98Z' fill='#e59a72'/>`) +
-        cut(`<path d='M120 124 L152 124 L146 108 L140 90 L136 70 L132 90 L126 108Z' fill='#ea9f7a'/>`)),
-      mid: svg(520, 170, roll(520, 170, 152, 10, "#c9a46f") + bamboo(50, 170) + bamboo(260, 170) + bamboo(430, 170)),
-      ground: svg(400, 90, cut(`<path d='M-30 22 L0 22 Q100 16 200 22 Q300 28 400 22 L430 22 L430 110 L-30 110Z' fill='#efd49e'/>`) +
-        cut(`<path d='M-30 46 L0 46 Q100 40 200 46 Q300 52 400 46 L430 46 L430 110 L-30 110Z' fill='#8fcbe8'/>`) +
-        cut(`<path d='M30 62 h44 M170 72 h56 M300 60 h40' stroke='#fffaf0' stroke-width='4' stroke-linecap='round'/>`) +
-        cut(`<path d='M-30 82 L0 82 Q200 76 400 82 L430 82 L430 110 L-30 110Z' fill='#6fb7d8'/>`)),
-    },
-    serengeti: {
-      far: svg(600, 180, ridge(600, 180, 140, 10, 60, "#e5b680", 1) +
-        cut(`<path d='M180 142 L300 46 L330 58 L360 44 L470 142Z' fill='#d39f72'/>`) +
-        cut(`<path d='M282 60 L300 46 L330 58 L360 44 L378 58 L352 68 L330 62 L306 70Z' fill='#fffaf0'/>`)),
-      mid: svg(520, 170, roll(520, 170, 156, 8, "#d9ae62") + acacia(110, 170) + acacia(390, 170)),
-      ground: svg(400, 90, cut(`<path d='M-30 22 L0 22 Q100 16 200 22 Q300 28 400 22 L430 22 L430 110 L-30 110Z' fill='#e6c066'/>`) +
-        cut(`<path d='M-30 76 L0 76 Q100 70 200 76 Q300 82 400 76 L430 76 L430 110 L-30 110Z' fill='#d7a955'/>`) +
-        grassTri([30, 170, 310], 24, "#b8903b") + grassTri([100, 250], 78, "#b8903b")),
-    },
-  };
 
   let currentRegion = null;
   function setRegion(region) {
     if (region === currentRegion) return;
     currentRegion = region;
     scene.dataset.region = region;
+    scene.style.setProperty("--sky", REGIONS[region].sky);
     const t = SCENERY[region];
-    $("layerFar").style.backgroundImage = url(t.far);
-    $("layerMid").style.backgroundImage = url(t.mid);
-    $("layerGround").style.backgroundImage = url(t.ground);
+    $("layerFar").style.backgroundImage = url(t.far.xml);
+    $("layerMid").style.backgroundImage = url(t.mid.xml);
+    $("layerGround").style.backgroundImage = url(t.ground.xml);
+  }
+
+  // ---------- Weather ----------
+  // Paper rain, snow and wind drawn over whichever region the calf is in.
+  // Shapes come from content.js (shared with the Android app).
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function piece(cls, style, bg) {
+    const el = document.createElement("div");
+    el.className = cls;
+    Object.entries(style).forEach(([k, v]) => el.style.setProperty(k, v));
+    if (bg) el.style.backgroundImage = url(bg);
+    return el;
+  }
+  function clouds(into, color, count, secs) {
+    for (let i = 0; i < count; i++) {
+      const s = 1.3 - (i % 3) * 0.2;
+      into.appendChild(piece("w-cloud", { top: 10 + (i % 3) * 34 + "px", width: 124 * s + "px", height: 44 * s + "px", "--d": secs + i * 7 + "s", "--delay": -i * (secs / count) + "s" }, cloudXml(color)));
+    }
+  }
+  function renderWeather() {
+    const w = state.settings.weather;
+    const back = $("weatherBack"), front = $("weatherFront");
+    back.innerHTML = ""; front.innerHTML = "";
+    $("btnWeather").textContent = (WEATHERS.find((x) => x.id === w) || WEATHERS[0]).icon;
+    if (w === "rainy") {
+      back.appendChild(piece("w-tint", { background: "rgba(70,92,125,.22)" }));
+      clouds(back, "#b6c0cc", 4, 30);
+      for (let i = 0; i < 7; i++) back.appendChild(piece("w-ripple", { left: rand(0, 88) + "%", bottom: rand(6, 50) + "px", "--d": rand(1.2, 2) + "s", "--delay": -rand(0, 2) + "s" }));
+      for (let i = 0; i < 46; i++) front.appendChild(piece("w-drop", { left: rand(0, 120) + "%", height: rand(12, 22) + "px", "--d": rand(0.6, 0.95) + "s", "--delay": -rand(0, 1) + "s" }));
+    } else if (w === "snowy") {
+      back.appendChild(piece("w-tint", { background: "rgba(232,240,250,.38)" }));
+      clouds(back, "#f3f6fa", 3, 50);
+      back.appendChild(piece("w-snowground", {}, snowGroundXml(400)));
+      for (let i = 0; i < 38; i++) {
+        const size = rand(4, 10) + "px";
+        front.appendChild(piece("w-flake", { left: rand(0, 100) + "%", width: size, height: size, "--sway": rand(10, 28) + "px", "--d": rand(6, 12) + "s", "--delay": -rand(0, 12) + "s" }));
+      }
+    } else if (w === "windy") {
+      clouds(back, "#fffaf0", 3, 14);
+      for (let i = 0; i < 5; i++) back.appendChild(piece("w-gust", { top: rand(12, 67) + "%", "--d": rand(2.4, 3.8) + "s", "--delay": -rand(0, 3) + "s" }, GUST_XML));
+      const colors = ["#6fae5e", "#e0a03a", "#d9733f", "#9cc06a"];
+      for (let i = 0; i < 10; i++) front.appendChild(piece("w-leaf", { top: rand(15, 85) + "%", "--lift": rand(20, 60) + "px", "--d": rand(2.6, 4.8) + "s", "--delay": -rand(0, 4.8) + "s" }, leafXml(colors[i % colors.length])));
+    }
+  }
+
+  // Looping weather sounds (same files as the Android app), only while the page is visible.
+  const AMBIENT = { rainy: ["sounds/rain.wav", 0.45], windy: ["sounds/wind.wav", 0.6], snowy: ["sounds/snow.wav", 0.5] };
+  const ambientPlayers = {};
+  function updateAmbient() {
+    const w = state.settings.weather;
+    const want = state.settings.sound && state.settings.ambient && !document.hidden && AMBIENT[w] ? w : null;
+    Object.entries(ambientPlayers).forEach(([k, a]) => { if (k !== want) a.pause(); });
+    if (!want) return;
+    let a = ambientPlayers[want];
+    if (!a) {
+      a = ambientPlayers[want] = new Audio(AMBIENT[want][0]);
+      a.loop = true;
+      a.volume = AMBIENT[want][1];
+    }
+    // Browsers only allow sound after the first tap, so this also runs on every tap.
+    if (a.paused) a.play().catch(() => {});
+  }
+  document.addEventListener("pointerdown", updateAmbient);
+
+  function renderWeatherSheet() {
+    $("weatherGrid").innerHTML = WEATHERS.map((w) =>
+      `<button class="weather-card ${w.id === state.settings.weather ? "active" : ""}" data-weather="${w.id}"><span class="w-icon">${w.icon}</span><b>${w.label}</b><small>${w.hint}</small></button>`).join("");
+    $("inpAmbient").checked = state.settings.ambient;
   }
 
   // ---------- Sound (Web Audio, no files) ----------
@@ -206,22 +158,20 @@
       return actx;
     } catch (e) { return null; }
   }
-  function trumpet() {
+  // A soft two-note kalimba "hello" (replaced the old trumpet).
+  function hello() {
     const c = ctx(); if (!c) return;
-    const t = c.currentTime;
-    const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
-    const lfo = c.createOscillator(), lg = c.createGain();
-    o.type = "sawtooth";
-    o.frequency.setValueAtTime(240, t);
-    o.frequency.exponentialRampToValueAtTime(560, t + 0.18);
-    o.frequency.exponentialRampToValueAtTime(430, t + 0.6);
-    lfo.frequency.value = 22; lg.gain.value = 18; lfo.connect(lg); lg.connect(o.frequency);
-    f.type = "lowpass"; f.frequency.value = 1500; f.Q.value = 6;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.18, t + 0.06);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
-    o.connect(f); f.connect(g); g.connect(c.destination);
-    o.start(t); lfo.start(t); o.stop(t + 0.72); lfo.stop(t + 0.72);
+    [[783.99, 0], [1046.5, 0.13]].forEach(([fr, at]) => {
+      const t = c.currentTime + at;
+      [[1, 0.2, 1.1], [2, 0.07, 0.5], [5.4, 0.035, 0.15]].forEach(([mult, peak, len]) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "sine"; o.frequency.value = fr * mult;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + len + 0.05);
+      });
+    });
   }
   function chime() {
     const c = ctx(); if (!c) return;
@@ -379,7 +329,7 @@
     showToast(next ? `${state.name} sets off toward ${next.name} ${next.emoji}` : `${state.name} goes for a happy wander`);
     clearInterval(tickId); tickId = setInterval(tick, 200);
     clearInterval(thoughtId);
-    thoughtId = setInterval(() => { if (phase === "focus") say(pick(WALK_THOUGHTS)); }, state.settings.demo ? 7000 : 90000);
+    thoughtId = setInterval(() => { if (phase === "focus") say(pick(walkThoughts())); }, state.settings.demo ? 7000 : 90000);
     tick();
   }
 
@@ -419,6 +369,7 @@
     state.book.push(walk);
     reached.forEach((s) => state.book.push({ type: "stop", date: now, stopId: s.id }));
     const ageBefore = ageFor(before).label, ageAfter = ageFor(state.totalMin).label;
+    const newRegion = stopAt(before).prev.region !== region ? REGIONS[region] : null;
     save();
 
     app.classList.remove("walking");
@@ -427,24 +378,25 @@
     btnQuit.classList.add("hidden");
     renderTrail(); renderHeader(); renderStats();
     showLandmark(reached.length ? reached[reached.length - 1].emoji : sEmoji);
-    celebrate(); chime(); setTimeout(trumpet, 450);
+    celebrate(); chime(); setTimeout(hello, 450);
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
 
     const card = reached.length ? postcardHTML({ type: "stop", date: now, stopId: reached[reached.length - 1].id }, true) : postcardHTML(walk, true);
     const { next } = stopAt(state.totalMin);
     let extra = "";
+    const banner = newRegion ? `<div class="new-region" style="background-color:${newRegion.card}"><small>NEW REGION</small>Welcome to ${newRegion.name}!</div>` : "";
     if (reached.length) extra += `<p class="sheet-sub">🎉 New place reached! Saved in your Memory Book.</p>`;
     else extra += `<p class="sheet-sub">On the way, ${state.name} saw ${sText} ${sEmoji}</p>`;
     if (ageBefore !== ageAfter) extra += `<p class="sheet-sub">🎂 ${state.name} grew up a little: now a <b>${ageAfter}</b>!</p>`;
     if (next) extra += `<p class="sheet-sub">Next stop: ${next.emoji} ${next.name} in ${next.at - state.totalMin} min</p>`;
-    $("rewardBody").innerHTML = `<h2>+${min} minutes walked 🐾</h2>${card}${extra}`;
+    $("rewardBody").innerHTML = `<h2>+${min} minutes walked 🐾</h2>${banner}${card}${extra}`;
     setTimeout(() => openSheet("sheetReward"), 900);
   }
 
   function endBreak() {
     setPhase("idle");
     showToast(`${state.name} is ready for another walk`);
-    trumpet();
+    hello();
   }
 
   function quit() {
@@ -474,16 +426,16 @@
     const cls = `postcard ${big ? "big" : ""}`;
     if (e.type === "stop") {
       const s = STOPS.find((x) => x.id === e.stopId);
-      return `<div class="${cls} pc-${s.region}"><span class="stamp">${REGIONS[s.region].short}</span>
+      return `<div class="${cls}" style="background-color:${REGIONS[s.region].card}"><span class="stamp">${REGIONS[s.region].short}</span>
         <div class="pc-emoji">${s.emoji}</div>
         <div><div class="pc-title">${s.name}</div><div class="pc-note">${fill(s.note)}</div><div class="pc-meta">${fmtDate(e.date)} · Landmark</div></div></div>`;
     }
     if (e.type === "walk") {
-      return `<div class="${cls} pc-${e.region}"><span class="stamp">${REGIONS[e.region].short}</span>
+      return `<div class="${cls}" style="background-color:${REGIONS[e.region].card}"><span class="stamp">${REGIONS[e.region].short}</span>
         <div class="pc-emoji">${e.emoji}</div>
         <div><div class="pc-title">Saw ${e.sight}</div><div class="pc-note">${e.min}-minute walk through ${REGIONS[e.region].name}</div><div class="pc-meta">${fmtDate(e.date)}</div></div></div>`;
     }
-    return `<div class="${cls} pc-nap"><div class="pc-emoji">💤</div>
+    return `<div class="${cls}" style="background-color:${NAP_CARD}"><div class="pc-emoji">💤</div>
       <div><div class="pc-title">Nap on the path</div><div class="pc-note">${state.name} got sleepy after ${e.min} min. Next time!</div><div class="pc-meta">${fmtDate(e.date)}</div></div></div>`;
   }
 
@@ -530,13 +482,20 @@
 
   calfWrap.addEventListener("click", () => {
     if (phase === "sleeping") { say("zzz… five more minutes…"); return; }
-    if (phase === "focus") { say(pick(WALK_THOUGHTS)); return; }
+    if (phase === "focus") { say(pick(walkThoughts())); return; }
     if (phase === "break") { poke(); splash(); splashSound(); say(pick(["Splash! 💦", "Wheee!", "Cool water!", "Again! Again!"]), 1500); return; }
-    poke(); trumpet(); say(pick(POKE_THOUGHTS));
+    poke(); hello(); say(pick(POKE_THOUGHTS));
   });
 
   $("btnBook").addEventListener("click", () => { renderBook(); openSheet("sheetBook"); });
   $("btnJourney").addEventListener("click", () => { renderJourney(); openSheet("sheetJourney"); });
+  $("btnWeather").addEventListener("click", () => { renderWeatherSheet(); openSheet("sheetWeather"); });
+  $("weatherGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-weather]"); if (!b) return;
+    state.settings.weather = b.dataset.weather; save();
+    renderWeather(); renderWeatherSheet(); updateAmbient();
+  });
+  $("inpAmbient").addEventListener("change", (e) => { state.settings.ambient = e.target.checked; save(); updateAmbient(); });
   $("btnSettings").addEventListener("click", () => {
     $("inpName").value = state.name;
     $("inpBreak").value = state.settings.brk;
@@ -549,7 +508,7 @@
 
   $("inpName").addEventListener("change", (e) => { state.name = e.target.value.trim() || "Pebble"; save(); renderHeader(); setPhase(phase === "focus" || phase === "break" ? phase : phase); });
   $("inpBreak").addEventListener("change", (e) => { state.settings.brk = Math.min(30, Math.max(1, +e.target.value || 5)); save(); });
-  $("inpSound").addEventListener("change", (e) => { state.settings.sound = e.target.checked; save(); });
+  $("inpSound").addEventListener("change", (e) => { state.settings.sound = e.target.checked; save(); updateAmbient(); });
   $("inpDemo").addEventListener("change", (e) => { state.settings.demo = e.target.checked; save(); });
   $("btnReset").addEventListener("click", () => {
     if (!confirm(`Reset all of ${state.name}'s progress and memories?`)) return;
@@ -560,14 +519,16 @@
     state.name = $("inpWelcomeName").value.trim() || "Pebble";
     state.welcomed = true; save();
     closeSheets(); renderHeader(); setPhase("idle");
-    poke(); trumpet(); say(`Hi! I'm ${state.name} 🩷`, 3000);
+    poke(); hello(); say(`Hi! I'm ${state.name} 🩷`, 3000);
   });
 
   document.addEventListener("visibilitychange", () => {
+    updateAmbient();
     if (!document.hidden && phase === "focus") setTimeout(() => say("You're back! I kept walking 🐾"), 300);
   });
 
   // ---------- Boot ----------
+  renderWeather();
   renderHeader(); renderTrail(); renderStats(); setPhase("idle");
   showLandmark(stopAt(state.totalMin).prev.emoji);
   if (!state.welcomed) openSheet("sheetWelcome");

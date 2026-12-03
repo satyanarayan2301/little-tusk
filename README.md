@@ -2,7 +2,7 @@
 
 A cozy focus timer where a baby elephant walks with you.
 
-While you focus, your calf walks across Kerala's forests, Thai rivers and the Serengeti. Finish a session and you reach new places and collect postcards. Give up and your calf takes a nap on the path. No guilt, just try again.
+While you focus, your calf walks a month-long journey from Kerala's forests through Africa and Asia and back home. Finish a session and you reach new places and collect postcards. Give up and your calf takes a nap on the path. No guilt, just try again.
 
 <p>
   <img src="screenshots/02-kerala-home.png" width="220" alt="Kerala Forest home screen" />
@@ -13,12 +13,14 @@ While you focus, your calf walks across Kerala's forests, Thai rivers and the Se
 ## Features (web prototype)
 
 - **Focus walks:** Pomodoro timer (15/25/45/60 min). The calf walks and the scenery scrolls while you focus.
-- **The Long Walk:** 10 landmarks across 3 regions (Kerala Forest, Thai Riverlands, Serengeti), unlocked by total focus time.
+- **The Long Walk:** 64 landmarks across 12 regions (Kerala, Thailand, the Serengeti, the Okavango, the Namib, the Congo, the Sahel, Sri Lanka, Assam, Nepal, Borneo and home to Kerala), unlocked by total focus time. About 30 days at 8 hours a day. See the [journey gallery](screenshots/android/journey/README.md).
 - **Memory Book:** a postcard for every finished walk and every landmark reached ("elephants never forget").
 - **Gentle consequence:** quitting early makes the calf fall asleep on the path.
 - **Breaks:** tap the calf to make it splash water.
-- **Grows up:** Newborn calf → Wobbly calf → Playful calf → Young elephant.
-- **Paper cut-out art style** throughout, with sounds generated in the browser (no audio files).
+- **Grows up:** Newborn calf → Wobbly calf → Playful calf → Young elephant → Brave young elephant → Big sibling → Seasoned traveller → Wise elephant.
+- **Weather modes:** Clear, Windy, Rainy or Snowfall (tap ☀️ in the header), shown in every region, each with its own looping sound. See [web](screenshots/web-weather/00-all-web-weather.png) and [Android](screenshots/android/weather/00-all-weather.png) screenshots.
+- **New-region celebration:** a "Welcome to …" banner when a walk takes your calf into a new region.
+- **Paper cut-out art style** throughout. Short sounds are generated in the browser; the weather loops are WAV files in `web-prototype/sounds/`.
 - Progress is saved in the browser (localStorage).
 
 ## Run it

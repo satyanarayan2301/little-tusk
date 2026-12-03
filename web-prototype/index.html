@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Little Tusk</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%90%98%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
@@ -17,6 +18,7 @@
         <div class="calf-age" id="calfAge">Newborn calf</div>
       </div>
       <nav class="top-actions">
+        <button class="icon-btn" id="btnWeather" title="Weather" aria-label="Weather">☀️</button>
         <button class="icon-btn" id="btnJourney" title="Journey map" aria-label="Journey map">🗺️</button>
         <button class="icon-btn" id="btnBook" title="Memory Book" aria-label="Memory Book">📔</button>
         <button class="icon-btn" id="btnSettings" title="Settings" aria-label="Settings">⚙️</button>
@@ -45,6 +47,7 @@
       <div class="layer layer-mid" id="layerMid"></div>
       <div class="layer layer-ground" id="layerGround"></div>
       <div class="landmark" id="landmark"></div>
+      <div class="weather" id="weatherBack" aria-hidden="true"></div>
 
       <div class="calf-wrap" id="calfWrap">
         <div class="zzz" id="zzz"><span>z</span><span>z</span><span>Z</span></div>
@@ -100,6 +103,7 @@
         </svg>
       </div>
 
+      <div class="weather" id="weatherFront" aria-hidden="true"></div>
       <div class="scene-toast" id="sceneToast"></div>
     </section>
 
@@ -138,6 +142,13 @@
     <div id="journeyList"></div>
   </div>
 
+  <div class="sheet hidden" id="sheetWeather" role="dialog" aria-label="Weather">
+    <div class="sheet-head"><h2>🌦️ Weather</h2><button class="icon-btn close" data-close>✕</button></div>
+    <p class="sheet-sub">Pick the weather for every region of the journey.</p>
+    <div class="weather-grid" id="weatherGrid"></div>
+    <label class="check"><input type="checkbox" id="inpAmbient" /> Weather sounds (rain, wind and snow)</label>
+  </div>
+
   <div class="sheet hidden" id="sheetSettings" role="dialog" aria-label="Settings">
     <div class="sheet-head"><h2>⚙️ Settings</h2><button class="icon-btn close" data-close>✕</button></div>
     <label class="field">Calf's name<input id="inpName" maxlength="16" /></label>
@@ -160,6 +171,7 @@
     <button class="btn primary" id="btnWelcomeGo">Let's go</button>
   </div>
 
+  <script src="content.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
