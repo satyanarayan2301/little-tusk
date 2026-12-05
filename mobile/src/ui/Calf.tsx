@@ -206,7 +206,7 @@ function CalfImpl({ width, pose, poke, hop, splash }: Props) {
           {layer({}, (
             <G>
               <Cut>{(p) => <Ellipse cx={178} cy={86} rx={7} ry={4.5} fill={p(CHEEK)} />}</Cut>
-              {!sleeping && <Path d="M180 99 Q186 103 192 98" fill="none" stroke={C.ink} strokeWidth={3} strokeLinecap="round" />}
+              {!sleeping && <Cut>{(p) => <Path d="M180 99 Q186 103 192 98" fill="none" stroke={p(C.paper)} strokeWidth={3.6} strokeLinecap="round" />}</Cut>}
             </G>
           ))}
         </Animated.View>

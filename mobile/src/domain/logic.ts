@@ -171,3 +171,56 @@ export function settle(active: Active | null, now: number, strict: boolean, appW
   }
   return now >= active.endsAt ? { outcome: "complete" } : { outcome: "resume" };
 }
+
+// ---------- Share card ----------
+
+export type ShareRange = "today" | "week" | "all";
+
+export interface ShareStats {
+  range: ShareRange;
+  minutes: number;
+  walks: number;
+  /** Distinct days with at least one finished walk in the range. */
+  days: number;
+  streak: number;
+  /** Landmarks reached so far (all time). */
+  places: number;
+  totalPlaces: number;
+  stop: Stop;
+  regionName: string;
+  ageLabel: string;
+  from: Date | null;
+  to: Date;
+}
+
+/** Numbers for the "share my progress" card over today, the last 7 days, or all time. */
+export function shareStats(sessions: Session[], range: ShareRange, now: Date): ShareStats {
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  if (range === "week") start.setDate(start.getDate() - 6);
+  const inRange = sessions.filter((s) => s.result === "complete" && (range === "all" || new Date(s.endedAt) >= start));
+  const total = totals(sessions).totalMin;
+  const { prev } = stopAt(total);
+  const first = inRange.length ? new Date(Math.min(...inRange.map((s) => +new Date(s.endedAt)))) : null;
+  return {
+    range,
+    minutes: inRange.reduce((m, s) => m + s.plannedMin, 0),
+    walks: inRange.length,
+    days: new Set(inRange.map((s) => localDay(new Date(s.endedAt)))).size,
+    streak: streakDays(sessions, now),
+    places: STOPS.filter((s) => s.at <= total).length,
+    totalPlaces: STOPS.length,
+    stop: prev,
+    regionName: REGIONS[prev.region].name,
+    ageLabel: ageFor(total).label,
+    from: range === "all" ? first : start,
+    to: now,
+  };
+}
+
+/** "3 h 20 min", "45 min". */
+export function formatDuration(min: number): string {
+  const h = Math.floor(min / 60), m = min % 60;
+  if (!h) return m + " min";
+  return m ? h + " h " + m + " min" : h + " h";
+}

@@ -1,23 +1,27 @@
 // Memory Book, Journey map, Settings, the walk-complete card and Welcome.
 
-import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
-import { REGIONS, STOPS, WEATHERS } from "../domain/content";
-import { stopAt, totals, type Reward } from "../domain/logic";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import * as Sharing from "expo-sharing";
+import { captureRef } from "react-native-view-shot";
+import { REGIONS, SHARE_HANDLE, SHARE_HASHTAG, STOPS, WEATHERS } from "../domain/content";
+import { shareStats, stopAt, totals, type Reward, type ShareRange } from "../domain/logic";
 import type { SavedState, Settings } from "../domain/model";
-import { PaperButton, T } from "../ui/Paper";
+import { Chip, PaperButton, T } from "../ui/Paper";
+import { CARD_H, CARD_W, ShareCard } from "../ui/ShareCard";
 import { Postcard } from "../ui/Postcard";
 import { Sheet } from "../ui/Sheet";
 import { C, F, SH } from "../ui/theme";
 
 // ---------- Memory Book ----------
-export function BookSheet({ visible, onClose, state }: { visible: boolean; onClose: () => void; state: SavedState }) {
+export function BookSheet({ visible, onClose, state, onShare }: { visible: boolean; onClose: () => void; state: SavedState; onShare: () => void }) {
   const entries = [...state.book].reverse();
   const rows: (typeof entries)[] = [];
   for (let i = 0; i < entries.length; i += 2) rows.push(entries.slice(i, i + 2));
   const tilts = [-1.5, 1.2, 0.8, -1];
   return (
     <Sheet visible={visible} onClose={onClose} title="📔 Memory Book" subtitle="Elephants never forget. Every walk you finish together is saved here.">
+      <PaperButton kind="ghost" label="📤 Share my progress" onPress={onShare} style={{ alignSelf: "center", marginBottom: 14 }} />
       {entries.length === 0 ? (
         <T style={styles.empty}>No memories yet.{"\n"}Finish your first walk with {state.name} 🐘</T>
       ) : (
@@ -56,6 +60,51 @@ export function JourneySheet({ visible, onClose, state }: { visible: boolean; on
           </View>
         );
       })}
+    </Sheet>
+  );
+}
+
+// ---------- Share my progress ----------
+const RANGES: { id: ShareRange; label: string }[] = [{ id: "today", label: "Today" }, { id: "week", label: "This week" }, { id: "all", label: "All time" }];
+
+export function ShareSheet({ visible, onClose, state }: { visible: boolean; onClose: () => void; state: SavedState }) {
+  const [range, setRange] = useState<ShareRange>("week");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const card = useRef<ComponentRef<typeof View>>(null);
+  const stats = shareStats(state.sessions, range, new Date());
+  const canShare = Platform.OS !== "web";
+
+  const share = async () => {
+    if (!card.current || busy) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      // Capture the card at Instagram portrait size (4:5).
+      const uri = await captureRef(card, { format: "png", quality: 1, width: 1080, height: 1350, result: "tmpfile" });
+      if (!(await Sharing.isAvailableAsync())) { setNote("Sharing isn't available on this device."); return; }
+      await Sharing.shareAsync(uri, { mimeType: "image/png", dialogTitle: "Share your Little Tusk progress " + SHARE_HASHTAG });
+    } catch (e) {
+      console.warn("share failed", e);
+      setNote("Couldn't create the image. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Sheet visible={visible} onClose={onClose} title="📤 Share my progress" subtitle={"Show what you achieved. Tag " + SHARE_HANDLE + " and use " + SHARE_HASHTAG + "!"}>
+      <View style={styles.rangeRow}>
+        {RANGES.map((r, i) => <Chip key={r.id} label={r.label} active={range === r.id} tilt={i % 2 ? 1.5 : -1.5} onPress={() => setRange(r.id)} />)}
+      </View>
+      <View style={styles.cardWrap}>
+        <ShareCard ref={card} stats={stats} name={state.name} />
+      </View>
+      {stats.minutes === 0 && <T style={styles.sub}>No finished walks in this range yet. Finish a walk to fill your card!</T>}
+      {canShare
+        ? <PaperButton label={busy ? "Preparing…" : "Share image"} onPress={share} style={{ alignSelf: "center", marginTop: 10 }} />
+        : <T style={styles.sub}>Sharing works in the Android app.</T>}
+      {note && <T style={styles.sub}>{note}</T>}
     </Sheet>
   );
 }
@@ -142,7 +191,7 @@ function Row({ label, hint, value, onChange }: { label: string; hint?: string; v
 }
 
 // ---------- Walk complete ----------
-export function RewardCard({ reward, name, onClose }: { reward: Reward | null; name: string; onClose: () => void }) {
+export function RewardCard({ reward, name, onClose, onShare }: { reward: Reward | null; name: string; onClose: () => void; onShare: () => void }) {
   // Wait a moment so the calf's happy hop is visible first.
   // The parent remounts this per reward (via `key`), so it starts hidden each time.
   const [show, setShow] = useState(false);
@@ -171,6 +220,7 @@ export function RewardCard({ reward, name, onClose }: { reward: Reward | null; n
       )}
       {reward.next && <T style={styles.sub}>Next stop: {reward.next.emoji} {reward.next.name} in {reward.next.at - reward.totalMin} min</T>}
       <PaperButton label="Take a break 🌿" onPress={onClose} style={{ marginTop: 8 }} />
+      <PaperButton kind="ghost" label="📤 Share" onPress={onShare} style={{ marginTop: 2 }} />
     </Sheet>
   );
 }
@@ -209,6 +259,8 @@ const styles = StyleSheet.create({
   stepBtn: { width: 44, height: 40, borderRadius: 10, backgroundColor: C.paper2, alignItems: "center", justifyContent: "center", boxShadow: SH.sm },
   row: { flexDirection: "row", alignItems: "center", marginTop: 14 },
   h2: { fontSize: 22, marginBottom: 4 },
+  rangeRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginBottom: 12 },
+  cardWrap: { alignSelf: "center", width: CARD_W, height: CARD_H, boxShadow: SH.lg, borderRadius: 4, overflow: "hidden" },
   weatherGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "space-between" },
   weatherCard: { width: "47%", alignItems: "center", paddingVertical: 14, paddingHorizontal: 8, borderRadius: 8, backgroundColor: C.paper2, boxShadow: SH.sm },
   weatherActive: { backgroundColor: "#ffe3cf", borderWidth: 2, borderStyle: "dashed", borderColor: C.accent },

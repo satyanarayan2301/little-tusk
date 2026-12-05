@@ -183,6 +183,10 @@ export const WEATHER_THOUGHTS: Record<"clear" | "windy" | "rainy" | "snowy", str
 };
 
 export const FOCUS_CHOICES = [15, 25, 45, 60];
+
+/** Shown on share cards. Change these to the real social account and hashtag. */
+export const SHARE_HANDLE = "@littletusk.app";
+export const SHARE_HASHTAG = "#LittleTusk";
 export const DEFAULT_NAME = "Pebble";
 
 /** Minutes needed to finish the whole journey. */

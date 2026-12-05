@@ -1,6 +1,6 @@
 import { AGES, JOURNEY_MINUTES, REGION_ORDER, SIGHTINGS, STOPS } from "../content";
 import {
-  GRACE_MS, ageFor, completeFocus, formatClock, legProgress, napFocus, settle, startSession, stopAt, streakDays, totals, walksToday,
+  GRACE_MS, ageFor, completeFocus, formatClock, formatDuration, shareStats, legProgress, napFocus, settle, startSession, stopAt, streakDays, totals, walksToday,
 } from "../logic";
 import { freshState, type Active, type SavedState, type Session } from "../model";
 
@@ -146,5 +146,28 @@ describe("the long walk", () => {
     expect(reward.newRegion?.id).toBe("okavango");
     const same = startSession(withMinutes(10), "focus", T0);
     expect(completeFocus(same, T0).reward.newRegion).toBeNull();
+  });
+});
+
+describe("share card", () => {
+  const walk = (daysAgo: number, min = 25): Session => {
+    const d = new Date(T0 - daysAgo * 86_400_000).toISOString();
+    return { id: daysAgo + "-" + min, kind: "focus", plannedMin: min, actualMin: min, result: "complete", region: "kerala", startedAt: d, endedAt: d };
+  };
+  const sessions = [walk(0), walk(0, 50), walk(2), walk(6), walk(9, 60)];
+  test("today, this week and all time", () => {
+    const now = new Date(T0);
+    expect(shareStats(sessions, "today", now)).toMatchObject({ minutes: 75, walks: 2, days: 1 });
+    expect(shareStats(sessions, "week", now)).toMatchObject({ minutes: 125, walks: 4, days: 3 });
+    expect(shareStats(sessions, "all", now)).toMatchObject({ minutes: 185, walks: 5, days: 4, places: 5 });
+  });
+  test("naps do not count as study time", () => {
+    const nap: Session = { ...walk(0), id: "nap", result: "nap", actualMin: 7 };
+    expect(shareStats([nap], "today", new Date(T0)).minutes).toBe(0);
+  });
+  test("formatDuration", () => {
+    expect(formatDuration(45)).toBe("45 min");
+    expect(formatDuration(120)).toBe("2 h");
+    expect(formatDuration(200)).toBe("3 h 20 min");
   });
 });

@@ -6,7 +6,7 @@ import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import Animated, { css, Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { SvgXml } from "react-native-svg";
 import type { RegionId } from "../domain/content";
-import { CLOUD_XML, SCENERY, SUN_XML, type LayerArt } from "./sceneryArt";
+import { CLOUD_XML, MOON_XML, STOP_SKY, SUN_XML, sceneFor, type LayerArt } from "./sceneryArt";
 
 const scroll = (tile: number) => css.keyframes({ from: { transform: [{ translateX: 0 }] }, to: { transform: [{ translateX: -tile }] } });
 
@@ -48,6 +48,8 @@ function Cloud({ top, scale, seconds, delay }: { top: number; scale: number; sec
 
 interface Props {
   region: RegionId;
+  /** The landmark the calf is at; landmarks can have their own scenery. */
+  stopId: string;
   sky: string;
   width: number;
   walking: boolean;
@@ -55,12 +57,13 @@ interface Props {
   landmark: string | null;
 }
 
-export function Scenery({ region, sky, width, walking, landmark }: Props) {
-  const art = SCENERY[region];
+export function Scenery({ region, stopId, sky, width, walking, landmark }: Props) {
+  const art = useMemo(() => sceneFor(region, stopId), [region, stopId]);
+  const special = STOP_SKY[stopId];
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: sky }]} pointerEvents="none">
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: special?.sky ?? sky }]} pointerEvents="none">
       <View style={{ position: "absolute", right: 18, top: 22 }}>
-        <SvgXml xml={SUN_XML} width={108} height={108} />
+        <SvgXml xml={special?.night ? MOON_XML : SUN_XML} width={108} height={108} />
       </View>
       <Cloud top={40} scale={1} seconds={40} delay={0} />
       <Cloud top={104} scale={0.7} seconds={55} delay={-20} />

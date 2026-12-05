@@ -66,7 +66,7 @@ ${content.trim()}
 ${PAPER}
 ${scenery.trim()}
 
-  return { REGION_ORDER, REGIONS, NAP_CARD, STOPS, SIGHTINGS, AGES, JOURNEY_MINUTES, SCENERY, WEATHERS, WEATHER_THOUGHTS, cloudXml, snowGroundXml, leafXml, GUST_XML };
+  return { REGION_ORDER, REGIONS, NAP_CARD, STOPS, SIGHTINGS, AGES, JOURNEY_MINUTES, SCENERY, STOP_SCENERY, sceneFor, WEATHERS, WEATHER_THOUGHTS, cloudXml, snowGroundXml, leafXml, GUST_XML, SUN_XML, MOON_XML, STOP_SKY, SHARE_HANDLE, SHARE_HASHTAG };
 })();
 `;
 fs.writeFileSync(out, file);

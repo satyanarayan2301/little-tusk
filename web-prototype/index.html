@@ -13,10 +13,12 @@
   <div class="app" id="app">
     <!-- Header -->
     <header class="topbar">
+      <div class="site-logo" aria-label="Little Tusk">🐘 <span>Little Tusk</span></div>
       <div class="brand">
         <div class="calf-name" id="calfName">Pebble</div>
         <div class="calf-age" id="calfAge">Newborn calf</div>
       </div>
+      <div class="get-app" title="The Android and iOS apps are on the way">📱 Android &amp; iOS apps <b>coming soon</b></div>
       <nav class="top-actions">
         <button class="icon-btn" id="btnWeather" title="Weather" aria-label="Weather">☀️</button>
         <button class="icon-btn" id="btnJourney" title="Journey map" aria-label="Journey map">🗺️</button>
@@ -133,7 +135,19 @@
   <div class="sheet hidden" id="sheetBook" role="dialog" aria-label="Memory Book">
     <div class="sheet-head"><h2>📔 Memory Book</h2><button class="icon-btn close" data-close>✕</button></div>
     <p class="sheet-sub">Elephants never forget. Every walk you finish together is saved here.</p>
+    <div class="share-open"><button class="btn ghost" id="btnShareFromBook">📤 Share my progress</button></div>
     <div class="book-grid" id="bookGrid"></div>
+  </div>
+
+  <div class="sheet hidden" id="sheetShare" role="dialog" aria-label="Share my progress">
+    <div class="sheet-head"><h2>📤 Share my progress</h2><button class="icon-btn close" data-close>✕</button></div>
+    <p class="sheet-sub" id="shareSub"></p>
+    <div class="durations share-ranges" id="shareRanges">
+      <button data-range="today">Today</button><button data-range="week" class="active">This week</button><button data-range="all">All time</button>
+    </div>
+    <img class="share-preview" id="sharePreview" alt="Your Little Tusk progress card" />
+    <p class="sheet-sub share-note" id="shareNote"></p>
+    <div class="controls"><button class="btn primary" id="btnShareGo">Share image</button><button class="btn ghost" id="btnShareSave">Download</button></div>
   </div>
 
   <div class="sheet hidden" id="sheetJourney" role="dialog" aria-label="Journey">
@@ -161,6 +175,7 @@
   <div class="sheet hidden center" id="sheetReward" role="dialog" aria-label="Session complete">
     <div id="rewardBody"></div>
     <button class="btn primary" id="btnRewardOk">Take a break 🌿</button>
+    <button class="btn ghost" id="btnRewardShare">📤 Share</button>
   </div>
 
   <div class="sheet hidden center" id="sheetWelcome" role="dialog" aria-label="Welcome">

@@ -36,7 +36,8 @@
         {
           "color": "#f08a4b"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "scheme": "littletusk",
     "backgroundColor": "#e8d9bd",

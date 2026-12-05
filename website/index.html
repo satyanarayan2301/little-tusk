@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Little Tusk · Focus with a baby elephant</title>
+  <meta name="description" content="Little Tusk is a cozy focus timer. While you study or work, a baby elephant walks with you across 64 places in 12 regions. Stay focused and reach new places; give up and your calf takes a nap." />
+  <meta property="og:title" content="Little Tusk · Focus with a baby elephant" />
+  <meta property="og:description" content="Every focused minute walks your baby elephant a step closer to home." />
+  <meta property="og:image" content="img/share-card.jpg" />
+  <meta name="theme-color" content="#e8d9bd" />
+  <link rel="icon" type="image/png" href="img/favicon-64.png" />
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="site.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="#top"><img src="img/calf.png" alt="" class="logo-calf" /><span>Little Tusk</span></a>
+    <nav>
+      <a href="#share">Share card</a>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="privacy.html">Privacy</a>
+      <a class="nav-cta" href="#get">Get the app</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- One-liner -->
+    <section class="intro">
+      <h1>Focus with a baby elephant. <span>Every focused minute walks your calf a step closer to home.</span></h1>
+      <p class="lede">Little Tusk is a cozy focus timer. Start a walk, put your phone down, and your calf travels a month-long journey from Kerala's forests through Africa and Asia and back home.</p>
+    </section>
+
+    <!-- Live scene + cards -->
+    <section class="hero">
+      <div class="stage">
+        <div class="tape"></div>
+        <iframe src="../web-prototype/index.html?showcase" title="Little Tusk: the baby elephant walking through its journey" loading="eager"></iframe>
+      </div>
+
+      <aside class="side">
+        <div class="card get" id="get">
+          <h2>Get Little Tusk</h2>
+          <p>Free to download. Your journey starts in the Nursery Clearing.</p>
+          <a class="store" id="playLink" href="#get" data-store="android">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5 13.6 12 4 21.5c-.4-.2-.6-.6-.6-1.1V3.6c0-.5.2-.9.6-1.1Z" fill="#34a853"/><path d="m16.8 8.8-3.2 3.2 3.2 3.2 3.6-2c.7-.4.7-1.4 0-1.8l-3.6-2.6Z" fill="#fbbc04"/><path d="M4 2.5c.3-.2.8-.2 1.2 0l11.6 6.3-3.2 3.2L4 2.5Z" fill="#4285f4"/><path d="m13.6 12 3.2 3.2-11.6 6.3c-.4.2-.9.2-1.2 0l9.6-9.5Z" fill="#ea4335"/></svg>
+            <span><small>GET IT ON</small>Google Play</span>
+          </a>
+          <a class="store" id="iosLink" href="#get" data-store="ios">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.7c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.5-4.1ZM14 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4Z" fill="#fffaf0"/></svg>
+            <span><small>DOWNLOAD ON THE</small>App Store</span>
+          </a>
+          <p class="soon" id="storeNote">Coming soon to both stores. Android first, then iPhone.</p>
+        </div>
+
+        <a class="card feature hot" href="#share">
+          <div class="emoji">📤</div>
+          <div><b>Share your study streak</b><p>Turn your hours into a paper card for Instagram and WhatsApp.</p></div>
+        </a>
+        <div class="card feature">
+          <div class="emoji">🐾</div>
+          <div><b>Walk while you focus</b><p>Pick 15–60 minutes. The scenery scrolls and your calf walks with you.</p></div>
+        </div>
+        <div class="card feature">
+          <div class="emoji">🗺️</div>
+          <div><b>64 places, 12 regions</b><p>From banana groves to the Himalaya. About a month of journey at 8 hours a day.</p></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Share card: the highlight -->
+    <section class="share" id="share">
+      <div class="share-text">
+        <p class="kicker">📤 Share your progress</p>
+        <h2>Turn your study hours into something to show off</h2>
+        <p class="share-lede">Finished a long study week? Little Tusk turns it into a beautiful paper card with your hours, your streak and the place your calf has reached. Post it to Instagram or WhatsApp and inspire your friends.</p>
+        <ul class="ticks">
+          <li><b>Today, this week or all time:</b> pick what you want to show.</li>
+          <li><b>Your real numbers:</b> focus time, streak, days studied and places reached.</li>
+          <li><b>Your calf in its scene:</b> every card shows where your journey is.</li>
+          <li><b>Made for stories:</b> a 4:5 image that looks great on Instagram and WhatsApp.</li>
+        </ul>
+        <p class="tagline">Tag <b>@littletusk.app</b> and use <b>#LittleTusk</b> so we can cheer you on!</p>
+      </div>
+      <div class="share-cards">
+        <img class="sc back" src="img/share-card-all.jpg" alt="A Little Tusk share card for all time" loading="lazy" />
+        <img class="sc front" src="img/share-card.jpg" alt="A Little Tusk share card: 2 hours 15 minutes of focus this week, a 3-day streak and 4 of 64 places reached" loading="lazy" />
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="features">
+      <h2>Made to keep you coming back</h2>
+      <div class="grid">
+        <div class="card f"><div class="emoji">📔</div><b>Memory Book</b><p>A postcard for every walk and every landmark. Elephants never forget.</p></div>
+        <div class="card f"><div class="emoji">🌦️</div><b>Weather &amp; sounds</b><p>Choose clear, windy, rainy or snowfall, with soft rain, wind and snow sounds.</p></div>
+        <div class="card f"><div class="emoji">🎂</div><b>Your calf grows up</b><p>From newborn calf to wise elephant as your focus hours add up.</p></div>
+        <div class="card f"><div class="emoji">💤</div><b>Kind, not strict</b><p>Leave the app or give up and your calf just naps on the path. Try again anytime.</p></div>
+        <div class="card f"><div class="emoji">🔥</div><b>Streaks &amp; stats</b><p>See today's walks, your streak and total time together.</p></div>
+        <div class="card f"><div class="emoji">🔒</div><b>Private by design</b><p>No account needed. Your progress stays on your phone.</p></div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="how" id="how">
+      <h2>How it works</h2>
+      <ol>
+        <li><span>1</span><b>Name your calf</b><p>Your baby elephant wakes up in the Nursery Clearing in Kerala.</p></li>
+        <li><span>2</span><b>Start a walk</b><p>Choose a focus time and put your phone down. Your calf walks while you work.</p></li>
+        <li><span>3</span><b>Reach new places</b><p>Finish to collect postcards, unlock landmarks and see your calf grow.</p></li>
+      </ol>
+    </section>
+
+    <!-- Screenshots -->
+    <section class="shots">
+      <h3>64 landmarks to discover</h3>
+      <div class="thumbs">
+        <figure><img src="img/t-kerala-forest-banana-grove.jpg" alt="Banana Grove" /><figcaption>Banana Grove</figcaption></figure>
+        <figure><img src="img/t-kerala-forest-misty-waterfall.jpg" alt="Misty Waterfall" /><figcaption>Misty Waterfall</figcaption></figure>
+        <figure><img src="img/t-thai-riverlands-riverside-temple.jpg" alt="Riverside Temple" /><figcaption>Riverside Temple</figcaption></figure>
+        <figure><img src="img/t-serengeti-kilimanjaro-view.jpg" alt="Kilimanjaro View" /><figcaption>Kilimanjaro View</figcaption></figure>
+        <figure><img src="img/t-namib-desert-shipwreck-shore.jpg" alt="Shipwreck Shore" /><figcaption>Shipwreck Shore</figcaption></figure>
+        <figure><img src="img/t-sahel-plains-starry-camp.jpg" alt="Starry Camp" /><figcaption>Starry Camp</figcaption></figure>
+        <figure><img src="img/t-sri-lankan-hills-nine-arches-bridge.jpg" alt="Nine Arches Bridge" /><figcaption>Nine Arches Bridge</figcaption></figure>
+        <figure><img src="img/t-nepal-terai-himalaya-view.jpg" alt="Himalaya View" /><figcaption>Himalaya View</figcaption></figure>
+        <figure><img src="img/t-borneo-rainforest-hornbill-call.jpg" alt="Hornbill Call" /><figcaption>Hornbill Call</figcaption></figure>
+        <figure><img src="img/t-homeward-kerala-home-with-the-herd.jpg" alt="Home with the Herd" /><figcaption>Home with the Herd</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="cta">
+      <h2>Ready to walk?</h2>
+      <p>Your calf is waiting in the Nursery Clearing.</p>
+      <a class="nav-cta big" href="#get">Get Little Tusk</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-logo"><img src="img/calf.png" alt="" /> <b>Little Tusk</b> · © 2026</div>
+    <nav><a href="privacy.html">Privacy Policy</a><a href="mailto:hello@littletusk.app">Contact</a></nav>
+  </footer>
+
+  <script>
+    // Store links: paste the real URLs here when the apps are published.
+    const STORE_LINKS = {
+      android: "", // e.g. "https://play.google.com/store/apps/details?id=com.littletusk.app"
+      ios: "",     // e.g. "https://apps.apple.com/app/idXXXXXXXXXX"
+    };
+    let missing = 0;
+    document.querySelectorAll("[data-store]").forEach((a) => {
+      const url = STORE_LINKS[a.dataset.store];
+      if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+      else { a.classList.add("disabled"); a.setAttribute("aria-disabled", "true"); a.title = "Coming soon"; missing++; }
+    });
+    if (!missing) document.getElementById("storeNote").remove();
+  </script>
+</body>
+</html>

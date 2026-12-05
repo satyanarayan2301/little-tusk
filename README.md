@@ -12,6 +12,7 @@ While you focus, your calf walks a month-long journey from Kerala's forests thro
 
 ## Features (web prototype)
 
+- **Desktop and phone layouts:** on wide screens the walking scene fills the window with the timer and journey in a side panel; on phones it stays a single column. See [desktop screenshots](screenshots/web-desktop/desktop-clear.png).
 - **Focus walks:** Pomodoro timer (15/25/45/60 min). The calf walks and the scenery scrolls while you focus.
 - **The Long Walk:** 64 landmarks across 12 regions (Kerala, Thailand, the Serengeti, the Okavango, the Namib, the Congo, the Sahel, Sri Lanka, Assam, Nepal, Borneo and home to Kerala), unlocked by total focus time. About 30 days at 8 hours a day. See the [journey gallery](screenshots/android/journey/README.md).
 - **Memory Book:** a postcard for every finished walk and every landmark reached ("elephants never forget").

@@ -12,9 +12,9 @@ import { Chip, IconButton, PaperButton, T, Tape } from "../ui/Paper";
 import { Scenery } from "../ui/Scenery";
 import { WeatherLayer } from "../ui/Weather";
 import { C, SH } from "../ui/theme";
-import { BookSheet, JourneySheet, RewardCard, SettingsSheet, WeatherSheet, WelcomeCard } from "./sheets";
+import { BookSheet, JourneySheet, RewardCard, SettingsSheet, ShareSheet, WeatherSheet, WelcomeCard } from "./sheets";
 
-type SheetName = "book" | "journey" | "settings" | "weather" | null;
+type SheetName = "book" | "journey" | "settings" | "weather" | "share" | null;
 
 export function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -80,7 +80,7 @@ export function HomeScreen() {
 
       {/* Scene */}
       <View style={styles.scene} onLayout={(e) => setScene({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-        <Scenery region={region.id} sky={region.sky} width={sceneW} walking={phase === "focus"} landmark={t.landmark} />
+        <Scenery region={region.id} stopId={prev.id} sky={region.sky} width={sceneW} walking={phase === "focus"} landmark={t.landmark} />
         <WeatherLayer weather={saved.settings.weather} width={scene.w} height={scene.h} layer="back" />
         <Pressable
           accessibilityRole="button"
@@ -130,11 +130,12 @@ export function HomeScreen() {
         </T>
       </View>
 
-      <BookSheet visible={sheet === "book"} onClose={() => setSheet(null)} state={saved} />
+      <BookSheet visible={sheet === "book"} onClose={() => setSheet(null)} state={saved} onShare={() => setSheet("share")} />
+      <ShareSheet visible={sheet === "share"} onClose={() => setSheet(null)} state={saved} />
       <WeatherSheet visible={sheet === "weather"} onClose={() => setSheet(null)} settings={saved.settings} onSettings={t.updateSettings} />
       <JourneySheet visible={sheet === "journey"} onClose={() => setSheet(null)} state={saved} />
       <SettingsSheet key={sheet === "settings" ? "open" : "closed"} visible={sheet === "settings"} onClose={() => setSheet(null)} state={saved} onRename={t.rename} onSettings={t.updateSettings} onReset={t.resetAll} />
-      <RewardCard key={t.reward?.walk.id ?? "none"} reward={phase === "reward" ? t.reward : null} name={saved.name} onClose={t.closeReward} />
+      <RewardCard key={t.reward?.walk.id ?? "none"} reward={phase === "reward" ? t.reward : null} name={saved.name} onClose={t.closeReward} onShare={() => { t.closeReward(); setSheet("share"); }} />
       <WelcomeCard visible={!saved.welcomed} onDone={t.welcome} />
     </View>
   );
