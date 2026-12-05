@@ -73,7 +73,7 @@ flowchart LR
 | 8 | Stats | Today, week, streak, total hours |
 | 9 | **Sign in with Google** | Optional. Backs up progress and restores it on a new phone. The app works fully without it |
 | 10 | Pro subscription | Through Google Play Billing (via RevenueCat) |
-| 11 | Sounds and haptics | Trumpet, chimes, splashes; optional nature sounds |
+| 11 | Sounds and haptics | Kalimba hello, chimes, splashes; rain, wind and snow weather sounds |
 
 ### Later
 

@@ -7,6 +7,20 @@
       "runtimeArgs": ["-m", "http.server", "8765", "--directory", "web-prototype"],
       "port": 8765,
       "autoPort": false
+    },
+    {
+      "name": "little-tusk-website",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8780"],
+      "port": 8780,
+      "autoPort": false
+    },
+    {
+      "name": "little-tusk-mobile-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "mobile", "run", "web", "--", "--port", "8081"],
+      "port": 8081,
+      "autoPort": false
     }
   ]
 }

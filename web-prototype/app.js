@@ -3,41 +3,13 @@
 
 (() => {
   // ---------- Content ----------
-  const REGIONS = {
-    kerala: { name: "Kerala Forest", short: "KERALA" },
-    thai: { name: "Thai Riverlands", short: "THAILAND" },
-    serengeti: { name: "Serengeti", short: "SERENGETI" },
-  };
-
-  // `at` = total focus minutes needed to reach this stop
-  const STOPS = [
-    { id: "nursery", name: "Nursery Clearing", region: "kerala", at: 0, emoji: "🌿", note: "Where {name}'s long walk began." },
-    { id: "banana", name: "Banana Grove", region: "kerala", at: 25, emoji: "🍌", note: "{name} ate one banana. Then six more." },
-    { id: "waterfall", name: "Misty Waterfall", region: "kerala", at: 60, emoji: "💦", note: "{name} stood under the spray and trumpeted." },
-    { id: "teak", name: "Old Teak Tree", region: "kerala", at: 110, emoji: "🌳", note: "The best back-scratching tree in India." },
-    { id: "lotus", name: "Lotus Pond", region: "thai", at: 170, emoji: "🌸", note: "{name} tried to smell every single lotus." },
-    { id: "temple", name: "Riverside Temple", region: "thai", at: 240, emoji: "🏯", note: "Quiet bells, warm stones, a long nap." },
-    { id: "bridge", name: "Bamboo Bridge", region: "thai", at: 320, emoji: "🎋", note: "It creaked. {name} crossed anyway. Brave!" },
-    { id: "acacia", name: "Acacia Shade", region: "serengeti", at: 420, emoji: "🦒", note: "A giraffe shared the shade with {name}." },
-    { id: "waterhole", name: "Great Waterhole", region: "serengeti", at: 530, emoji: "🦛", note: "Mud bath with the hippos. Best day ever." },
-    { id: "kili", name: "Kilimanjaro View", region: "serengeti", at: 660, emoji: "🏔️", note: "{name} saw snow on a mountain for the first time." },
-  ];
-
-  const SIGHTINGS = {
-    kerala: [["a kingfisher", "🐦"], ["a peacock showing off", "🦚"], ["monsoon puddles", "🌧️"], ["a sleepy sloth bear", "🐻"], ["a giant jackfruit", "🍈"], ["a shy deer", "🦌"]],
-    thai: [["a lazy water buffalo", "🐃"], ["floating lanterns", "🏮"], ["a gecko on a wall", "🦎"], ["a mango tree", "🥭"], ["a long-tail boat", "🛶"], ["a sleepy cat", "🐈"]],
-    serengeti: [["zebras in a line", "🦓"], ["a lion yawning", "🦁"], ["pink flamingos", "🦩"], ["a busy dung beetle", "🐞"], ["a baobab tree", "🌳"], ["a meerkat lookout", "🐿️"]],
-  };
-
-  const AGES = [
-    { at: 0, label: "Newborn calf", grow: 0.92 },
-    { at: 120, label: "Wobbly calf", grow: 1.0 },
-    { at: 300, label: "Playful calf", grow: 1.07 },
-    { at: 600, label: "Young elephant", grow: 1.14 },
-  ];
+  // Regions, landmarks, sightings, growth stages and scenery come from
+  // content.js, generated from the mobile app (mobile/scripts/sync-web-prototype.js).
+  const { REGIONS, STOPS, SIGHTINGS, AGES, SCENERY, sceneFor, NAP_CARD, WEATHERS, WEATHER_THOUGHTS, cloudXml, snowGroundXml, leafXml, GUST_XML, SUN_XML, MOON_XML, STOP_SKY, SHARE_HANDLE, SHARE_HASHTAG } = window.LT;
 
   const WALK_THOUGHTS = ["Step by step 🐾", "I can smell water…", "We're doing great!", "Hmm hmm hmm 🎵", "Almost there?", "Look, a butterfly!", "Keep going, I'm with you"];
-  const POKE_THOUGHTS = ["Prrrrr! 🎺", "Hi! Walk with me?", "Hehe, that tickles", "Where are we going today?", "I love you 🩷"];
+  const walkThoughts = () => [...WALK_THOUGHTS, ...(WEATHER_THOUGHTS[state.settings.weather] || [])];
+  const POKE_THOUGHTS = ["Boop! 🎶", "Hi! Walk with me?", "Hehe, that tickles", "Where are we going today?", "I love you 🩷"];
 
   // ---------- State ----------
   const STORE_KEY = "littletusk.v1";
@@ -48,9 +20,11 @@
     naps: 0,
     book: [],
     welcomed: false,
-    settings: { focus: 25, brk: 5, sound: true, demo: false },
+    settings: { focus: 25, brk: 5, sound: true, demo: false, weather: "clear", ambient: true },
   };
-  let state = load();
+  // ?showcase: a self-running demo for the website (no saving, no controls).
+  const SHOWCASE = new URLSearchParams(location.search).has("showcase");
+  let state = SHOWCASE ? { ...structuredClone(defaults), name: "Pebble", welcomed: true, settings: { ...defaults.settings, sound: false } } : load();
 
   function load() {
     try {
@@ -63,6 +37,7 @@
     return structuredClone(defaults);
   }
   function save() {
+    if (SHOWCASE) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
   }
 
@@ -93,107 +68,95 @@
   }
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-  // ---------- Scenery tiles (paper cut-out) ----------
-  // Each layer is a repeating SVG tile. Every shape is wrapped in the paper
-  // filter (grain + soft drop shadow) so it looks like layered craft paper.
-  // Shapes that span the tile run past both edges so the tiles join seamlessly.
+  // ---------- Scenery (paper cut-out tiles from content.js) ----------
   const url = (svg) => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
-  const PAPER = `<defs><filter id='p' x='-10%' y='-25%' width='120%' height='150%'>
-    <feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='5' result='n'/>
-    <feColorMatrix in='n' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .28 0 0 0 -.08' result='nn'/>
-    <feComposite in='nn' in2='SourceAlpha' operator='in' result='t'/>
-    <feMerge result='m'><feMergeNode in='SourceGraphic'/><feMergeNode in='t'/></feMerge>
-    <feDropShadow in='m' dx='0' dy='3' stdDeviation='2.4' flood-color='#5a3b1c' flood-opacity='.35'/>
-  </filter></defs>`;
-  const svg = (w, h, body) => `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${PAPER}${body}</svg>`;
-  const cut = (inner) => `<g filter='url(#p)'>${inner}</g>`;
 
-  // A zig-zag "hand-cut" ridge that starts and ends at the same height
-  function ridge(w, h, base, amp, step, color, seed) {
-    let d = `M-30 ${base} L0 ${base}`;
-    for (let x = step, i = 0; x < w; x += step, i++) d += ` L${x} ${base - amp * (((i * 7 + seed) % 5) / 4)}`;
-    d += ` L${w} ${base} L${w + 30} ${base} L${w + 30} ${h + 20} L-30 ${h + 20}Z`;
-    return cut(`<path d='${d}' fill='${color}'/>`);
-  }
-  // A soft rolling paper hill that also matches at both edges
-  function roll(w, h, base, amp, color) {
-    return cut(`<path d='M-30 ${base} L0 ${base} Q${w / 4} ${base - amp} ${w / 2} ${base} Q${(3 * w) / 4} ${base + amp} ${w} ${base} L${w + 30} ${base} L${w + 30} ${h + 20} L-30 ${h + 20}Z' fill='${color}'/>`);
-  }
-  function lollipop(x, base, r, dark, light) {
-    return cut(`<rect x='${x - 4}' y='${base - r * 2.2}' width='8' height='${r * 2.2}' rx='2' fill='#8a5a3a'/>`) +
-      cut(`<circle cx='${x}' cy='${base - r * 2.3}' r='${r}' fill='${dark}'/>`) +
-      cut(`<circle cx='${x}' cy='${base - r * 2.3}' r='${r * .58}' fill='${light}'/>`);
-  }
-  function palm(x, base, hgt) {
-    const top = base - hgt;
-    let leaves = "";
-    [-150, -115, -70, -35, 10, 200].forEach((a, i) => {
-      leaves += cut(`<path d='M0 0 Q22 -13 46 -2 Q22 4 0 0Z' fill='${i % 2 ? "#3f8a5a" : "#56a06c"}' transform='translate(${x} ${top}) rotate(${a})'/>`);
-    });
-    return cut(`<path d='M${x - 4} ${base} Q${x + 6} ${base - hgt / 2} ${x - 2} ${top} L${x + 4} ${top} Q${x + 12} ${base - hgt / 2} ${x + 5} ${base}Z' fill='#9a6a45'/>`) + leaves;
-  }
-  function pine(x, base, s) {
-    return cut(`<rect x='${x - 3}' y='${base - 20 * s}' width='6' height='${20 * s}' fill='#8a5a3a'/>`) +
-      cut(`<path d='M${x} ${base - 92 * s} L${x + 26 * s} ${base - 38 * s} L${x - 26 * s} ${base - 38 * s}Z' fill='#2f7a4f'/>`) +
-      cut(`<path d='M${x} ${base - 70 * s} L${x + 32 * s} ${base - 18 * s} L${x - 32 * s} ${base - 18 * s}Z' fill='#3f8a5a'/>`);
-  }
-  function bamboo(x, base) {
-    let out = "";
-    [0, 14, 28].forEach((dx, i) => {
-      const top = base - 120 + i * 16;
-      out += cut(`<rect x='${x + dx}' y='${top}' width='10' height='${base - top}' rx='3' fill='${i === 1 ? "#a9cf7c" : "#93bf6c"}'/>`);
-      for (let y = top + 24; y < base - 6; y += 26) out += `<rect x='${x + dx}' y='${y}' width='10' height='3' fill='#6f9a50'/>`;
-      out += cut(`<path d='M0 0 Q14 -8 30 -1 Q14 3 0 0Z' fill='#7fae5c' transform='translate(${x + dx + 6} ${top + 10}) rotate(-20)'/>`);
-    });
-    return out;
-  }
-  function acacia(x, base) {
-    return cut(`<path d='M${x - 4} ${base} L${x - 2} ${base - 60} L${x - 26} ${base - 88} L${x - 20} ${base - 92} L${x + 2} ${base - 68} L${x + 22} ${base - 94} L${x + 28} ${base - 90} L${x + 6} ${base - 60} L${x + 6} ${base}Z' fill='#6b5135'/>`) +
-      cut(`<ellipse cx='${x}' cy='${base - 96}' rx='60' ry='14' fill='#6f7f38'/>`) +
-      cut(`<ellipse cx='${x + 8}' cy='${base - 106}' rx='40' ry='10' fill='#8c9b4a'/>`);
-  }
-  function grassTri(xs, y, color) {
-    return xs.map((x) => cut(`<path d='M${x} ${y} l5 -12 l5 12 l4 -9 l4 9Z' fill='${color}'/>`)).join("");
-  }
-
-  const SCENERY = {
-    kerala: {
-      far: svg(600, 180, ridge(600, 180, 118, 34, 40, "#a6d39a", 2)),
-      mid: svg(520, 170, palm(70, 170, 110) + lollipop(200, 170, 30, "#3f8a5a", "#56a06c") + pine(330, 170, 1) + palm(450, 170, 90) + roll(520, 170, 150, 12, "#74b57d")),
-      ground: svg(400, 90, cut(`<path d='M-30 22 L0 22 Q100 15 200 22 Q300 29 400 22 L430 22 L430 110 L-30 110Z' fill='#e9c48a'/>`) +
-        cut(`<path d='M-30 72 L0 72 Q100 66 200 72 Q300 78 400 72 L430 72 L430 110 L-30 110Z' fill='#74b57d'/>`) +
-        grassTri([20, 150, 290], 24, "#56a06c") + grassTri([80, 240, 360], 74, "#56a06c")),
-    },
-    thai: {
-      far: svg(600, 180, ridge(600, 180, 122, 20, 50, "#f2b98f", 4) +
-        cut(`<path d='M412 120 L468 120 L458 98 L450 74 L444 50 L440 22 L436 50 L430 74 L422 98Z' fill='#e59a72'/>`) +
-        cut(`<path d='M120 124 L152 124 L146 108 L140 90 L136 70 L132 90 L126 108Z' fill='#ea9f7a'/>`)),
-      mid: svg(520, 170, roll(520, 170, 152, 10, "#c9a46f") + bamboo(50, 170) + bamboo(260, 170) + bamboo(430, 170)),
-      ground: svg(400, 90, cut(`<path d='M-30 22 L0 22 Q100 16 200 22 Q300 28 400 22 L430 22 L430 110 L-30 110Z' fill='#efd49e'/>`) +
-        cut(`<path d='M-30 46 L0 46 Q100 40 200 46 Q300 52 400 46 L430 46 L430 110 L-30 110Z' fill='#8fcbe8'/>`) +
-        cut(`<path d='M30 62 h44 M170 72 h56 M300 60 h40' stroke='#fffaf0' stroke-width='4' stroke-linecap='round'/>`) +
-        cut(`<path d='M-30 82 L0 82 Q200 76 400 82 L430 82 L430 110 L-30 110Z' fill='#6fb7d8'/>`)),
-    },
-    serengeti: {
-      far: svg(600, 180, ridge(600, 180, 140, 10, 60, "#e5b680", 1) +
-        cut(`<path d='M180 142 L300 46 L330 58 L360 44 L470 142Z' fill='#d39f72'/>`) +
-        cut(`<path d='M282 60 L300 46 L330 58 L360 44 L378 58 L352 68 L330 62 L306 70Z' fill='#fffaf0'/>`)),
-      mid: svg(520, 170, roll(520, 170, 156, 8, "#d9ae62") + acacia(110, 170) + acacia(390, 170)),
-      ground: svg(400, 90, cut(`<path d='M-30 22 L0 22 Q100 16 200 22 Q300 28 400 22 L430 22 L430 110 L-30 110Z' fill='#e6c066'/>`) +
-        cut(`<path d='M-30 76 L0 76 Q100 70 200 76 Q300 82 400 76 L430 76 L430 110 L-30 110Z' fill='#d7a955'/>`) +
-        grassTri([30, 170, 310], 24, "#b8903b") + grassTri([100, 250], 78, "#b8903b")),
-    },
-  };
-
-  let currentRegion = null;
-  function setRegion(region) {
-    if (region === currentRegion) return;
-    currentRegion = region;
+  // Each landmark can have its own scenery (banana plants at the Banana Grove, ...).
+  let currentScene = null;
+  function setRegion(region, stopId) {
+    const key = region + "/" + stopId;
+    if (key === currentScene) return;
+    currentScene = key;
     scene.dataset.region = region;
-    const t = SCENERY[region];
-    $("layerFar").style.backgroundImage = url(t.far);
-    $("layerMid").style.backgroundImage = url(t.mid);
-    $("layerGround").style.backgroundImage = url(t.ground);
+    const special = STOP_SKY[stopId];
+    scene.style.setProperty("--sky", special ? special.sky : REGIONS[region].sky);
+    scene.classList.toggle("night", !!(special && special.night));
+    const t = sceneFor(region, stopId);
+    $("layerFar").style.backgroundImage = url(t.far.xml);
+    $("layerMid").style.backgroundImage = url(t.mid.xml);
+    $("layerGround").style.backgroundImage = url(t.ground.xml);
+  }
+
+  // ---------- Weather ----------
+  // Paper rain, snow and wind drawn over whichever region the calf is in.
+  // Shapes come from content.js (shared with the Android app).
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function piece(cls, style, bg) {
+    const el = document.createElement("div");
+    el.className = cls;
+    Object.entries(style).forEach(([k, v]) => el.style.setProperty(k, v));
+    if (bg) el.style.backgroundImage = url(bg);
+    return el;
+  }
+  function clouds(into, color, count, secs) {
+    for (let i = 0; i < count; i++) {
+      const s = 1.3 - (i % 3) * 0.2;
+      into.appendChild(piece("w-cloud", { top: 10 + (i % 3) * 34 + "px", width: 124 * s + "px", height: 44 * s + "px", "--d": secs + i * 7 + "s", "--delay": -i * (secs / count) + "s" }, cloudXml(color)));
+    }
+  }
+  // More particles on a wide desktop scene so the density looks the same.
+  let weatherScale = 1;
+  const count = (n) => Math.round(n * weatherScale);
+  function renderWeather() {
+    const w = state.settings.weather;
+    const back = $("weatherBack"), front = $("weatherFront");
+    weatherScale = Math.max(1, Math.min(3.5, scene.clientWidth / 400));
+    back.innerHTML = ""; front.innerHTML = "";
+    $("btnWeather").textContent = (WEATHERS.find((x) => x.id === w) || WEATHERS[0]).icon;
+    if (w === "rainy") {
+      back.appendChild(piece("w-tint", { background: "rgba(70,92,125,.22)" }));
+      clouds(back, "#b6c0cc", 4, 30);
+      for (let i = 0; i < count(7); i++) back.appendChild(piece("w-ripple", { left: rand(0, 88) + "%", bottom: rand(6, 50) + "px", "--d": rand(1.2, 2) + "s", "--delay": -rand(0, 2) + "s" }));
+      for (let i = 0; i < count(46); i++) front.appendChild(piece("w-drop", { left: rand(0, 120) + "%", height: rand(12, 22) + "px", "--d": rand(0.6, 0.95) + "s", "--delay": -rand(0, 1) + "s" }));
+    } else if (w === "snowy") {
+      back.appendChild(piece("w-tint", { background: "rgba(232,240,250,.38)" }));
+      clouds(back, "#f3f6fa", 3, 50);
+      back.appendChild(piece("w-snowground", {}, snowGroundXml(400)));
+      for (let i = 0; i < count(38); i++) {
+        const size = rand(4, 10) + "px";
+        front.appendChild(piece("w-flake", { left: rand(0, 100) + "%", width: size, height: size, "--sway": rand(10, 28) + "px", "--d": rand(6, 12) + "s", "--delay": -rand(0, 12) + "s" }));
+      }
+    } else if (w === "windy") {
+      clouds(back, "#fffaf0", 3, 14);
+      for (let i = 0; i < count(5); i++) back.appendChild(piece("w-gust", { top: rand(12, 67) + "%", "--d": rand(2.4, 3.8) + "s", "--delay": -rand(0, 3) + "s" }, GUST_XML));
+      const colors = ["#6fae5e", "#e0a03a", "#d9733f", "#9cc06a"];
+      for (let i = 0; i < count(10); i++) front.appendChild(piece("w-leaf", { top: rand(15, 85) + "%", "--lift": rand(20, 60) + "px", "--d": rand(2.6, 4.8) + "s", "--delay": -rand(0, 4.8) + "s" }, leafXml(colors[i % colors.length])));
+    }
+  }
+
+  // Looping weather sounds (same files as the Android app), only while the page is visible.
+  const AMBIENT = { rainy: ["sounds/rain.wav", 0.45], windy: ["sounds/wind.wav", 0.6], snowy: ["sounds/snow.wav", 0.5] };
+  const ambientPlayers = {};
+  function updateAmbient() {
+    const w = state.settings.weather;
+    const want = state.settings.sound && state.settings.ambient && !document.hidden && AMBIENT[w] ? w : null;
+    Object.entries(ambientPlayers).forEach(([k, a]) => { if (k !== want) a.pause(); });
+    if (!want) return;
+    let a = ambientPlayers[want];
+    if (!a) {
+      a = ambientPlayers[want] = new Audio(AMBIENT[want][0]);
+      a.loop = true;
+      a.volume = AMBIENT[want][1];
+    }
+    // Browsers only allow sound after the first tap, so this also runs on every tap.
+    if (a.paused) a.play().catch(() => {});
+  }
+  document.addEventListener("pointerdown", updateAmbient);
+
+  function renderWeatherSheet() {
+    $("weatherGrid").innerHTML = WEATHERS.map((w) =>
+      `<button class="weather-card ${w.id === state.settings.weather ? "active" : ""}" data-weather="${w.id}"><span class="w-icon">${w.icon}</span><b>${w.label}</b><small>${w.hint}</small></button>`).join("");
+    $("inpAmbient").checked = state.settings.ambient;
   }
 
   // ---------- Sound (Web Audio, no files) ----------
@@ -206,22 +169,20 @@
       return actx;
     } catch (e) { return null; }
   }
-  function trumpet() {
+  // A soft two-note kalimba "hello" (replaced the old trumpet).
+  function hello() {
     const c = ctx(); if (!c) return;
-    const t = c.currentTime;
-    const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
-    const lfo = c.createOscillator(), lg = c.createGain();
-    o.type = "sawtooth";
-    o.frequency.setValueAtTime(240, t);
-    o.frequency.exponentialRampToValueAtTime(560, t + 0.18);
-    o.frequency.exponentialRampToValueAtTime(430, t + 0.6);
-    lfo.frequency.value = 22; lg.gain.value = 18; lfo.connect(lg); lg.connect(o.frequency);
-    f.type = "lowpass"; f.frequency.value = 1500; f.Q.value = 6;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.18, t + 0.06);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
-    o.connect(f); f.connect(g); g.connect(c.destination);
-    o.start(t); lfo.start(t); o.stop(t + 0.72); lfo.stop(t + 0.72);
+    [[783.99, 0], [1046.5, 0.13]].forEach(([fr, at]) => {
+      const t = c.currentTime + at;
+      [[1, 0.2, 1.1], [2, 0.07, 0.5], [5.4, 0.035, 0.15]].forEach(([mult, peak, len]) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "sine"; o.frequency.value = fr * mult;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + len + 0.05);
+      });
+    });
   }
   function chime() {
     const c = ctx(); if (!c) return;
@@ -335,7 +296,7 @@
       $("trailFill").style.width = "100%";
       $("trailDot").style.left = "100%";
     }
-    setRegion(prev.region);
+    setRegion(prev.region, prev.id);
   }
 
   function todayKey(d = new Date()) { return d.toISOString().slice(0, 10); }
@@ -379,7 +340,7 @@
     showToast(next ? `${state.name} sets off toward ${next.name} ${next.emoji}` : `${state.name} goes for a happy wander`);
     clearInterval(tickId); tickId = setInterval(tick, 200);
     clearInterval(thoughtId);
-    thoughtId = setInterval(() => { if (phase === "focus") say(pick(WALK_THOUGHTS)); }, state.settings.demo ? 7000 : 90000);
+    thoughtId = setInterval(() => { if (phase === "focus") say(pick(walkThoughts())); }, state.settings.demo ? 7000 : 90000);
     tick();
   }
 
@@ -419,6 +380,7 @@
     state.book.push(walk);
     reached.forEach((s) => state.book.push({ type: "stop", date: now, stopId: s.id }));
     const ageBefore = ageFor(before).label, ageAfter = ageFor(state.totalMin).label;
+    const newRegion = stopAt(before).prev.region !== region ? REGIONS[region] : null;
     save();
 
     app.classList.remove("walking");
@@ -427,24 +389,25 @@
     btnQuit.classList.add("hidden");
     renderTrail(); renderHeader(); renderStats();
     showLandmark(reached.length ? reached[reached.length - 1].emoji : sEmoji);
-    celebrate(); chime(); setTimeout(trumpet, 450);
+    celebrate(); chime(); setTimeout(hello, 450);
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
 
     const card = reached.length ? postcardHTML({ type: "stop", date: now, stopId: reached[reached.length - 1].id }, true) : postcardHTML(walk, true);
     const { next } = stopAt(state.totalMin);
     let extra = "";
+    const banner = newRegion ? `<div class="new-region" style="background-color:${newRegion.card}"><small>NEW REGION</small>Welcome to ${newRegion.name}!</div>` : "";
     if (reached.length) extra += `<p class="sheet-sub">🎉 New place reached! Saved in your Memory Book.</p>`;
     else extra += `<p class="sheet-sub">On the way, ${state.name} saw ${sText} ${sEmoji}</p>`;
     if (ageBefore !== ageAfter) extra += `<p class="sheet-sub">🎂 ${state.name} grew up a little: now a <b>${ageAfter}</b>!</p>`;
     if (next) extra += `<p class="sheet-sub">Next stop: ${next.emoji} ${next.name} in ${next.at - state.totalMin} min</p>`;
-    $("rewardBody").innerHTML = `<h2>+${min} minutes walked 🐾</h2>${card}${extra}`;
+    $("rewardBody").innerHTML = `<h2>+${min} minutes walked 🐾</h2>${banner}${card}${extra}`;
     setTimeout(() => openSheet("sheetReward"), 900);
   }
 
   function endBreak() {
     setPhase("idle");
     showToast(`${state.name} is ready for another walk`);
-    trumpet();
+    hello();
   }
 
   function quit() {
@@ -466,6 +429,147 @@
     showToast(`${state.name} got sleepy and lay down on the path 💤`);
   }
 
+  // ---------- Share my progress (card image) ----------
+  const dayKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  function shareStats(range) {
+    const now = new Date(), start = new Date(now);
+    start.setHours(0, 0, 0, 0);
+    if (range === "week") start.setDate(start.getDate() - 6);
+    const walks = state.book.filter((b) => b.type === "walk" && (range === "all" || new Date(b.date) >= start));
+    const allDays = new Set(state.book.filter((b) => b.type === "walk").map((b) => dayKey(new Date(b.date))));
+    const d = new Date(now);
+    if (!allDays.has(dayKey(d))) d.setDate(d.getDate() - 1);
+    let streak = 0;
+    while (allDays.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+    const first = walks.length ? new Date(Math.min(...walks.map((w) => +new Date(w.date)))) : null;
+    const stop = stopAt(state.totalMin).prev;
+    return {
+      range, minutes: walks.reduce((m, w) => m + (w.min || 0), 0), walks: walks.length,
+      days: new Set(walks.map((w) => dayKey(new Date(w.date)))).size, streak,
+      places: STOPS.filter((s) => s.at <= state.totalMin).length, totalPlaces: STOPS.length,
+      stop, regionName: REGIONS[stop.region].name, from: range === "all" ? first : start, to: now,
+    };
+  }
+  const fmtDur = (min) => { const h = Math.floor(min / 60), m = min % 60; return !h ? m + " min" : m ? h + " h " + m + " min" : h + " h"; };
+  const fmtDay = (d) => d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+
+  const loadImg = (svgText) => new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => res(img); img.onerror = rej;
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
+  });
+  /** The calf SVG with its page styles copied inline, so it draws correctly on a canvas. */
+  function calfSvgText() {
+    const live = $("calf"), copy = live.cloneNode(true);
+    const a = live.querySelectorAll("*"), b = copy.querySelectorAll("*");
+    a.forEach((el, i) => {
+      const cs = getComputedStyle(el), t = b[i];
+      ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-dasharray", "opacity", "display"].forEach((p) => t.setAttribute(p, cs.getPropertyValue(p)));
+      if (el.classList.contains("cut")) t.setAttribute("filter", "url(#paperCut)");
+    });
+    b.forEach((t) => { t.removeAttribute("class"); t.style.cssText = ""; });
+    copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    copy.setAttribute("width", "460"); copy.setAttribute("height", "360");
+    copy.querySelector("#eyeClosed")?.setAttribute("display", "none");
+    copy.querySelector("#eyeOpen")?.setAttribute("display", "inline");
+    copy.querySelector(".smile")?.setAttribute("display", "inline");
+    return new XMLSerializer().serializeToString(copy);
+  }
+  function roundRect(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+
+  /** Draws the 1080×1350 (Instagram portrait) progress card. */
+  async function drawShareCard(st) {
+    await document.fonts.load("800 40px Sniglet"); await document.fonts.load("400 20px Sniglet");
+    const W = 1080, H = 1350, cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const c = cv.getContext("2d"), region = REGIONS[st.stop.region], art = sceneFor(st.stop.region, st.stop.id);
+    c.fillStyle = "#e8d9bd"; c.fillRect(0, 0, W, H);
+    // paper sheet
+    c.save(); c.translate(W / 2, 600); c.rotate(-0.008); c.translate(-W / 2, -600);
+    c.shadowColor = "rgba(90,59,28,.32)"; c.shadowBlur = 24; c.shadowOffsetY = 8;
+    c.fillStyle = "#fffaf0"; roundRect(c, 50, 60, W - 100, 1110, 16); c.fill();
+    c.restore();
+    c.fillStyle = "rgba(240,200,120,.75)"; c.save(); c.translate(W / 2, 62); c.rotate(-0.04); c.fillRect(-140, -22, 280, 44); c.restore();
+    // scene
+    const sx = 90, sy = 110, sw = W - 180, sh = 520, k = 1.4;
+    c.save(); roundRect(c, sx, sy, sw, sh, 22); c.clip();
+    const special = STOP_SKY[st.stop.id] || {};
+    c.fillStyle = special.sky || region.sky; c.fillRect(sx, sy, sw, sh);
+    const sun = await loadImg(special.night ? MOON_XML : SUN_XML); c.drawImage(sun, sx + sw - 230, sy + 30, 170, 170);
+    const layer = async (L, bottom) => {
+      const img = await loadImg(L.xml), w = L.w * k, h = L.h * k;
+      for (let x = sx; x < sx + sw; x += w) c.drawImage(img, x, sy + sh - bottom - h, w, h);
+    };
+    await layer(art.far, 70 * k); await layer(art.mid, 56 * k);
+    c.font = "130px serif"; c.textAlign = "right"; c.fillText(st.stop.emoji, sx + sw - 30, sy + sh - 100);
+    await layer(art.ground, 0);
+    const calf = await loadImg(calfSvgText()); c.drawImage(calf, sx + 60, sy + sh - 330, 400, 313);
+    c.restore();
+    // words
+    const ink = "#4a3523", muted = "#8a735c";
+    const title = { today: "TODAY", week: "THIS WEEK", all: "ALL TIME" }[st.range];
+    const dates = st.range === "today" ? fmtDay(st.to) : st.from ? fmtDay(st.from) + " – " + fmtDay(st.to) : fmtDay(st.to);
+    c.textAlign = "center"; c.fillStyle = muted; c.font = "400 32px Sniglet"; c.fillText(title + "  ·  " + dates, W / 2, 700);
+    c.fillStyle = ink; c.font = "800 128px Sniglet"; c.fillText(fmtDur(st.minutes), W / 2, 830);
+    c.fillStyle = muted; c.font = "400 40px Sniglet"; c.fillText("of focus with " + state.name + " 🐘", W / 2, 890);
+    const chips = [st.streak > 1 ? "🔥 " + st.streak + "-day streak" : null, st.range !== "today" ? "📅 " + st.days + (st.days === 1 ? " day" : " days") : null,
+      "🐾 " + st.walks + (st.walks === 1 ? " walk" : " walks"), "📍 " + st.places + "/" + st.totalPlaces + " places"].filter(Boolean);
+    c.font = "400 32px Sniglet";
+    const widths = chips.map((t) => c.measureText(t).width + 40), gap = 18, maxRow = W - 200;
+    // Split the chips into rows that fit inside the paper.
+    const rows = [[]];
+    chips.forEach((t, i) => {
+      const row = rows[rows.length - 1], used = row.reduce((a, j) => a + widths[j] + gap, 0);
+      if (row.length && used + widths[i] > maxRow) rows.push([i]); else row.push(i);
+    });
+    rows.forEach((row, r) => {
+      let x = (W - (row.reduce((a, j) => a + widths[j], 0) + gap * (row.length - 1))) / 2;
+      const y = 975 + r * 78 - (rows.length - 1) * 30;
+      row.forEach((i) => {
+        c.save(); c.translate(x + widths[i] / 2, y); c.rotate(i % 2 ? 0.025 : -0.025);
+        c.shadowColor = "rgba(90,59,28,.25)"; c.shadowBlur = 6; c.shadowOffsetY = 3;
+        c.fillStyle = "#f6ecd9"; roundRect(c, -widths[i] / 2, -32, widths[i], 60, 12); c.fill();
+        c.shadowColor = "transparent"; c.fillStyle = ink; c.fillText(chips[i], 0, 10); c.restore();
+        x += widths[i] + gap;
+      });
+    });
+    c.fillStyle = muted; c.font = "400 32px Sniglet"; c.fillText("Now at " + st.stop.emoji + " " + st.stop.name + " · " + st.regionName, W / 2, 1110);
+    // footer
+    const logo = await loadImg(calfSvgText()); c.drawImage(logo, 64, 1218, 82, 64);
+    c.textAlign = "left"; c.fillStyle = ink; c.font = "800 44px Sniglet"; c.fillText("Little Tusk", 154, 1265);
+    c.textAlign = "right"; c.fillStyle = "#d26d31"; c.font = "400 34px Sniglet"; c.fillText(SHARE_HANDLE + "   " + SHARE_HASHTAG, W - 70, 1262);
+    return cv;
+  }
+
+  let shareRange = "week", shareBlob = null;
+  async function renderShare() {
+    const st = shareStats(shareRange);
+    $("shareSub").textContent = `Show what you achieved. Tag ${SHARE_HANDLE} and use ${SHARE_HASHTAG}!`;
+    [...$("shareRanges").children].forEach((b) => b.classList.toggle("active", b.dataset.range === shareRange));
+    $("shareNote").textContent = st.minutes ? "" : "No finished walks in this range yet. Finish a walk to fill your card!";
+    const cv = await drawShareCard(st);
+    $("sharePreview").src = cv.toDataURL("image/png");
+    shareBlob = await new Promise((r) => cv.toBlob(r, "image/png"));
+  }
+  function saveShare() {
+    if (!shareBlob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(shareBlob); a.download = "little-tusk-progress.png"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  async function doShare() {
+    if (!shareBlob) return;
+    const file = new File([shareBlob], "little-tusk-progress.png", { type: "image/png" });
+    const text = `My focus walk with ${state.name} on Little Tusk 🐘 ${SHARE_HANDLE} ${SHARE_HASHTAG}`;
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text }); } catch (e) { /* cancelled */ }
+    } else {
+      saveShare();
+      $("shareNote").textContent = "Image downloaded. Post it and tag " + SHARE_HANDLE + "!";
+    }
+  }
+  function openShare() { closeSheets(); openSheet("sheetShare"); renderShare(); }
+
   // ---------- Postcards / sheets ----------
   function fmtDate(iso) {
     return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
@@ -474,16 +578,16 @@
     const cls = `postcard ${big ? "big" : ""}`;
     if (e.type === "stop") {
       const s = STOPS.find((x) => x.id === e.stopId);
-      return `<div class="${cls} pc-${s.region}"><span class="stamp">${REGIONS[s.region].short}</span>
+      return `<div class="${cls}" style="background-color:${REGIONS[s.region].card}"><span class="stamp">${REGIONS[s.region].short}</span>
         <div class="pc-emoji">${s.emoji}</div>
         <div><div class="pc-title">${s.name}</div><div class="pc-note">${fill(s.note)}</div><div class="pc-meta">${fmtDate(e.date)} · Landmark</div></div></div>`;
     }
     if (e.type === "walk") {
-      return `<div class="${cls} pc-${e.region}"><span class="stamp">${REGIONS[e.region].short}</span>
+      return `<div class="${cls}" style="background-color:${REGIONS[e.region].card}"><span class="stamp">${REGIONS[e.region].short}</span>
         <div class="pc-emoji">${e.emoji}</div>
         <div><div class="pc-title">Saw ${e.sight}</div><div class="pc-note">${e.min}-minute walk through ${REGIONS[e.region].name}</div><div class="pc-meta">${fmtDate(e.date)}</div></div></div>`;
     }
-    return `<div class="${cls} pc-nap"><div class="pc-emoji">💤</div>
+    return `<div class="${cls}" style="background-color:${NAP_CARD}"><div class="pc-emoji">💤</div>
       <div><div class="pc-title">Nap on the path</div><div class="pc-note">${state.name} got sleepy after ${e.min} min. Next time!</div><div class="pc-meta">${fmtDate(e.date)}</div></div></div>`;
   }
 
@@ -522,6 +626,11 @@
   btnQuit.addEventListener("click", quit);
   btnSkipBreak.addEventListener("click", () => { clearInterval(tickId); endBreak(); });
   $("btnRewardOk").addEventListener("click", closeSheets);
+  $("btnRewardShare").addEventListener("click", openShare);
+  $("btnShareFromBook").addEventListener("click", openShare);
+  $("shareRanges").addEventListener("click", (e) => { const b = e.target.closest("[data-range]"); if (!b) return; shareRange = b.dataset.range; renderShare(); });
+  $("btnShareGo").addEventListener("click", doShare);
+  $("btnShareSave").addEventListener("click", saveShare);
 
   durations.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -530,13 +639,20 @@
 
   calfWrap.addEventListener("click", () => {
     if (phase === "sleeping") { say("zzz… five more minutes…"); return; }
-    if (phase === "focus") { say(pick(WALK_THOUGHTS)); return; }
+    if (phase === "focus") { say(pick(walkThoughts())); return; }
     if (phase === "break") { poke(); splash(); splashSound(); say(pick(["Splash! 💦", "Wheee!", "Cool water!", "Again! Again!"]), 1500); return; }
-    poke(); trumpet(); say(pick(POKE_THOUGHTS));
+    poke(); hello(); say(pick(POKE_THOUGHTS));
   });
 
   $("btnBook").addEventListener("click", () => { renderBook(); openSheet("sheetBook"); });
   $("btnJourney").addEventListener("click", () => { renderJourney(); openSheet("sheetJourney"); });
+  $("btnWeather").addEventListener("click", () => { renderWeatherSheet(); openSheet("sheetWeather"); });
+  $("weatherGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-weather]"); if (!b) return;
+    state.settings.weather = b.dataset.weather; save();
+    renderWeather(); renderWeatherSheet(); updateAmbient();
+  });
+  $("inpAmbient").addEventListener("change", (e) => { state.settings.ambient = e.target.checked; save(); updateAmbient(); });
   $("btnSettings").addEventListener("click", () => {
     $("inpName").value = state.name;
     $("inpBreak").value = state.settings.brk;
@@ -549,7 +665,7 @@
 
   $("inpName").addEventListener("change", (e) => { state.name = e.target.value.trim() || "Pebble"; save(); renderHeader(); setPhase(phase === "focus" || phase === "break" ? phase : phase); });
   $("inpBreak").addEventListener("change", (e) => { state.settings.brk = Math.min(30, Math.max(1, +e.target.value || 5)); save(); });
-  $("inpSound").addEventListener("change", (e) => { state.settings.sound = e.target.checked; save(); });
+  $("inpSound").addEventListener("change", (e) => { state.settings.sound = e.target.checked; save(); updateAmbient(); });
   $("inpDemo").addEventListener("change", (e) => { state.settings.demo = e.target.checked; save(); });
   $("btnReset").addEventListener("click", () => {
     if (!confirm(`Reset all of ${state.name}'s progress and memories?`)) return;
@@ -560,15 +676,56 @@
     state.name = $("inpWelcomeName").value.trim() || "Pebble";
     state.welcomed = true; save();
     closeSheets(); renderHeader(); setPhase("idle");
-    poke(); trumpet(); say(`Hi! I'm ${state.name} 🩷`, 3000);
+    poke(); hello(); say(`Hi! I'm ${state.name} 🩷`, 3000);
   });
 
   document.addEventListener("visibilitychange", () => {
+    updateAmbient();
     if (!document.hidden && phase === "focus") setTimeout(() => say("You're back! I kept walking 🐾"), 300);
   });
 
+  // ---------- Scene size (phone and desktop layouts) ----------
+  // CSS animations read --sw / --sh so clouds, rain, snow and leaves cross the whole scene.
+  let lastBucket = 0;
+  new ResizeObserver(() => {
+    scene.style.setProperty("--sw", scene.clientWidth + "px");
+    scene.style.setProperty("--sh", scene.clientHeight + "px");
+    const bucket = Math.round(scene.clientWidth / 200);
+    if (bucket !== lastBucket) { lastBucket = bucket; renderWeather(); }
+  }).observe(scene);
+
   // ---------- Boot ----------
+  renderWeather();
   renderHeader(); renderTrail(); renderStats(); setPhase("idle");
   showLandmark(stopAt(state.totalMin).prev.emoji);
   if (!state.welcomed) openSheet("sheetWelcome");
+  if (SHOWCASE) startShowcase();
+
+  // ---------- Showcase (website demo) ----------
+  // The calf keeps walking; every few seconds it reaches the next landmark,
+  // and the weather changes now and then.
+  function startShowcase() {
+    document.body.classList.add("showcase");
+    app.classList.add("walking");
+    const caption = document.createElement("div");
+    caption.className = "showcase-caption";
+    scene.appendChild(caption);
+    const weathers = ["clear", "clear", "windy", "clear", "rainy", "clear", "clear", "snowy"];
+    const thoughts = ["Step by step 🐾", "We're doing great!", "Look, a new place!", "Keep going, I'm with you", "Hmm hmm hmm 🎵"];
+    let i = 0;
+    const next = () => {
+      const stop = STOPS[i % STOPS.length];
+      state.totalMin = stop.at;
+      state.settings.weather = weathers[Math.floor(i / 2) % weathers.length];
+      renderHeader(); renderTrail(); renderWeather();
+      showLandmark(stop.emoji);
+      caption.innerHTML = `<b>${stop.emoji} ${stop.name}</b><span>${REGIONS[stop.region].name} · stop ${i % STOPS.length + 1} of ${STOPS.length}</span>`;
+      caption.classList.remove("show"); void caption.offsetWidth; caption.classList.add("show");
+      if (i % 3 === 1) setTimeout(() => say(thoughts[i % thoughts.length], 2400), 1800);
+      setTimeout(() => landmarkLeave(), 5200);
+      i++;
+    };
+    next();
+    setInterval(next, 7000);
+  }
 })();
